@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#000000">
-  <title>Genius Sign — sign on phone</title>
+  <title>You Can Sign Everything</title>
   <link rel="icon" type="image/png" href="../assets/favicon.png">
   <style>
     :root { --bg:#000; --panel:#141414; --line:#2a2a2a; --text:#f2f2f2; --muted:#9a9a9a; --accent:#FFC000; --ink:#0b1f66; }
@@ -14,9 +14,10 @@
     html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
       font: 16px/1.4 Montserrat, 'Segoe UI', system-ui, -apple-system, sans-serif; overscroll-behavior: none; }
     body { display: flex; flex-direction: column; padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); gap: 12px; }
-    header { display: flex; align-items: center; gap: 10px; }
+    header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    header .kind { margin-left: auto; }
     .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #000; display: grid; place-items: center; font-weight: 900; }
-    h1 { font-size: 18px; margin: 0; flex: 1; }
+    h1 { font-size: 17px; margin: 0; white-space: nowrap; }
     h1 b { color: var(--accent); }
     .kind { display: flex; background: var(--panel); border-radius: 10px; padding: 3px; }
     .kind button { border: 0; background: none; color: var(--muted); padding: 6px 12px; border-radius: 8px; font: inherit; font-size: 13px; }
@@ -49,8 +50,8 @@
 </head>
 <body>
   <header>
-    <div class="logo">G</div>
-    <h1>Genius <b>Sign</b></h1>
+    <div class="logo">✍</div>
+    <h1>You Can <b>Sign Everything</b></h1>
     <div class="kind" id="kind">
       <button data-k="signature">Signature</button>
       <button data-k="initial">Initials</button>
@@ -77,7 +78,7 @@
     <div>
       <div class="big">✅</div>
       <h2>Sent!</h2>
-      <p class="hint">Check your desktop — it's in Genius Sign now.</p>
+      <p class="hint">Check your desktop — it's in You Can Sign Everything now.</p>
       <p><button class="btn" id="again" style="padding:12px 22px">Sign again</button></p>
     </div>
   </div>
@@ -86,7 +87,7 @@
     <div>
       <div class="big">📱</div>
       <h2>Scan the QR code</h2>
-      <p class="hint">Open Genius Sign on your computer, click <b>Sign</b>, choose<br><b>Sign on phone</b>, and scan the code with your camera.</p>
+      <p class="hint">Open You Can Sign Everything on your computer, click <b>Sign</b>, choose<br><b>Sign on phone</b>, and scan the code with your camera.</p>
     </div>
   </div>
 
