@@ -12,6 +12,7 @@
 //    { heading: "Bands" }                      → section divider
 //    { group: "Band", logo, subtitle, links: [{ icon, label, url }] }
 //                                              → card with a row of chips
+//    { gear: [{ logo, type, name, detail }] }  → gear list card
 // ─────────────────────────────────────────────────────────────
 window.SITE = {
   name: "Kyle on Kit",
@@ -37,7 +38,7 @@ window.SITE = {
 
     {
       group: "Lame Genie",
-      logo: "assets/band-lame-genie.png?v=20261128090622",
+      logo: "assets/band-lame-genie.png?v=20261202135833",
       logoStyle: "wide",
       subtitle: "Video game music covers",
       links: [
@@ -52,12 +53,28 @@ window.SITE = {
     },
     {
       group: "Run For Covers",
-      logo: "assets/band-run-for-covers.png?v=20261128090622",
+      logo: "assets/band-run-for-covers.png?v=20261202135833",
       logoStyle: "boxed",
       subtitle: "Your favorite cover band's favorite cover band",
       links: [
         { icon: "instagram", label: "Instagram", url: "https://www.instagram.com/run4covers" },
         { icon: "linktree",  label: "All Links", url: "https://linktr.ee/Runforcovers" },
+      ],
+    },
+
+    { heading: "Gear" },
+
+    // gear[] → one card, a row per item: brand logo (assets/gear/), type, name, detail
+    {
+      gear: [
+        { logo: "assets/gear/dw.png",     type: "Drums",    name: "DW Design Acrylic", detail: "Frosted shells with LEDs" },
+        { logo: "assets/gear/dw.png",     type: "Hardware", name: "DW Hardware" },
+        { logo: "assets/gear/yamaha.svg", type: "Pedal",    name: "Yamaha FP9",        detail: "Double pedal" },
+        { logo: "assets/gear/trx.png",    type: "Cymbals",  name: "TRX Cymbals" },
+        { logo: "assets/gear/meinl.png",  type: "Cymbals",  name: "Meinl Cymbals" },
+        { logo: "assets/gear/yamaha.svg", type: "Module",   name: "Yamaha EAD10",      detail: "Drum mics + monitoring" },
+        { logo: "assets/gear/dji.svg",    type: "Camera",   name: "DJI Osmo Action 6" },
+        { logo: "assets/gear/reaper.png", type: "Recording", name: "REAPER",           detail: "Digital audio workstation" },
       ],
     },
   ],

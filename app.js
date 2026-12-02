@@ -98,6 +98,43 @@
       return;
     }
 
+    // Gear list: one card, a row per item (logo, type, name, detail)
+    if (l.gear) {
+      li.className = "gear";
+      l.gear.forEach((g) => {
+        const row = document.createElement("div");
+        row.className = "gear-row";
+        const box = document.createElement("span");
+        box.className = "gear-logo";
+        if (g.logo) {
+          const img = document.createElement("img");
+          img.src = g.logo;
+          img.alt = "";
+          img.loading = "lazy";
+          box.appendChild(img);
+        }
+        const text = document.createElement("span");
+        text.className = "gear-text";
+        const type = document.createElement("span");
+        type.className = "gear-type";
+        type.textContent = g.type || "";
+        const name = document.createElement("span");
+        name.className = "gear-name";
+        name.textContent = g.name;
+        text.append(type, name);
+        if (g.detail) {
+          const d = document.createElement("span");
+          d.className = "gear-detail";
+          d.textContent = g.detail;
+          text.appendChild(d);
+        }
+        row.append(box, text);
+        li.appendChild(row);
+      });
+      list.appendChild(li);
+      return;
+    }
+
     // Group (e.g. a band): name + row of labelled icon links
     if (l.group) {
       li.className = "group";

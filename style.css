@@ -303,6 +303,47 @@ body {
 .chip:not(.soon):hover .ico { color: #000; }
 .chip:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
 
+/* Gear list card */
+.gear {
+  padding: 6px 18px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.gear-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+}
+.gear-row + .gear-row { border-top: 1px solid var(--line); }
+.gear-logo {
+  flex: none;
+  width: 72px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--tile);
+  border: 1px solid var(--tile-line);
+}
+.gear-logo img {
+  max-width: 54px;
+  max-height: 26px;
+  object-fit: contain;
+}
+.gear-text { display: flex; flex-direction: column; min-width: 0; }
+.gear-type {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--yellow);
+}
+.gear-name { font-size: 15px; font-weight: 900; }
+.gear-detail { font-size: 12px; font-weight: 500; color: var(--muted); }
+
 /* Stat tiles inside a group */
 .stats {
   display: grid;
