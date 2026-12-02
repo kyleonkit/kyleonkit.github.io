@@ -305,7 +305,10 @@ body {
 
 /* Gear list card */
 .gear {
-  padding: 6px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
   border-radius: var(--radius);
   background: var(--card);
   border: 1px solid var(--line);
@@ -315,9 +318,7 @@ body {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 12px 0;
 }
-.gear-row + .gear-row { border-top: 1px solid var(--line); }
 .gear-logo {
   flex: none;
   width: 72px;
