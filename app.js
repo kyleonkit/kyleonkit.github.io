@@ -56,6 +56,21 @@
     return arrow;
   }
 
+  // ── Usage tracking (GoatCounter): page visits + a "click/<name>" event per link
+  if (S.goatcounter && !/^(localhost|127\.)/.test(location.hostname)) {
+    const gc = document.createElement("script");
+    gc.async = true;
+    gc.src = "https://gc.zgo.at/count.js";
+    gc.dataset.goatcounter = `https://${S.goatcounter}.goatcounter.com/count`;
+    document.head.appendChild(gc);
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-track]");
+    if (!a || !window.goatcounter || !window.goatcounter.count) return;
+    window.goatcounter.count({ path: "click/" + a.dataset.track, title: a.dataset.track, event: true });
+  });
+  const track = (a, name) => { if (name) a.dataset.track = name; return a; };
+
   if (S.name) document.title = S.name;
   // Tagline: "a | b | c" → segments that only wrap at the dividers
   const tag = document.getElementById("tagline");
@@ -77,6 +92,7 @@
   (S.socials || []).forEach((s) => {
     const a = anchor(s.url);
     a.className += " social";
+    track(a, "Top icon / " + (s.label || s.icon));
     a.setAttribute("aria-label", s.label || s.icon);
     a.title = s.url ? s.label : `${s.label} — coming soon`;
     a.appendChild(iconEl(s.icon));
@@ -170,6 +186,7 @@
         withStats.forEach((g) => {
           const a = anchor(g.url);
           a.className += " stat";
+          track(a, `${l.group} / ${g.label}`);
           a.setAttribute("aria-label", `${g.label}: ${g.stat} ${g.statLabel || ""}`.trim());
           const top = document.createElement("span");
           top.className = "stat-top";
@@ -195,6 +212,7 @@
       (l.links || []).filter((g) => !g.stat).forEach((g) => {
         const a = anchor(g.url);
         a.className += " chip" + (g.style ? " " + g.style : "");
+        track(a, `${l.group} / ${g.label}`);
         a.appendChild(iconEl(g.icon));
         const lab = document.createElement("span");
         lab.textContent = g.label;
@@ -209,6 +227,7 @@
 
     const a = anchor(l.url);
     a.className += " card" + (l.featured ? " featured" : "") + (l.style ? " " + l.style : "");
+    track(a, l.title);
     a.appendChild(iconEl(l.icon));
 
     const text = document.createElement("span");

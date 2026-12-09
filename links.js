@@ -15,6 +15,9 @@
 //    { gear: [{ logo, type, name, detail }] }  → gear list card
 // ─────────────────────────────────────────────────────────────
 window.SITE = {
+  // GoatCounter site code (the "xxx" in xxx.goatcounter.com) — counts
+  // visits + every link click. Leave "" to turn tracking off.
+  goatcounter: "",
   name: "Kyle on Kit",
   tagline: "Drummer | Audio/Video Engineer | Gig Vlogs",
 
@@ -38,7 +41,7 @@ window.SITE = {
 
     {
       group: "Run For Covers",
-      logo: "assets/band-run-for-covers.png?v=20261209142800",
+      logo: "assets/band-run-for-covers.png?v=20261209154256",
       logoStyle: "boxed",
       subtitle: "Your favorite cover band's favorite cover band",
       links: [
@@ -48,7 +51,7 @@ window.SITE = {
     },
     {
       group: "Lame Genie",
-      logo: "assets/band-lame-genie.png?v=20261209142800",
+      logo: "assets/band-lame-genie.png?v=20261209154256",
       logoStyle: "wide",
       subtitle: "Video game music covers",
       links: [

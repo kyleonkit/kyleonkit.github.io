@@ -215,7 +215,7 @@ body {
 .pulse {
   position: relative;
   overflow: hidden;
-  animation: pulseGlow 2.2s ease-in-out infinite;
+  animation: pulseGlow 1.2s ease-in-out infinite;
 }
 .pulse::after {
   content: "";
@@ -223,7 +223,7 @@ body {
   inset: 0;
   background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
   transform: translateX(-120%);
-  animation: pulseShine 2.8s ease-in-out infinite;
+  animation: pulseShine 1.6s ease-in-out infinite;
   pointer-events: none;
 }
 .card.pulse::after { background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%); }
