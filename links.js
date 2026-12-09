@@ -27,7 +27,7 @@ window.SITE = {
   ],
 
   links: [
-    { icon: "instagram", title: "Instagram", subtitle: "@kyleonkit", url: "https://www.instagram.com/kyleonkit", featured: true },
+    { icon: "instagram", title: "Instagram", subtitle: "@kyleonkit", url: "https://www.instagram.com/kyleonkit", featured: true, style: "pulse" },
     { icon: "youtube",   title: "YouTube",   subtitle: "Gig vlogs & drum covers", url: "https://www.youtube.com/@kyleonkitdrums" },
     // style: "game" → animated button. Game lives in /game (songs in game/songs/).
     { icon: "drum", title: "Be Kyle", subtitle: "Play my drum parts", url: "game/", style: "game" },
@@ -38,17 +38,17 @@ window.SITE = {
 
     {
       group: "Run For Covers",
-      logo: "assets/band-run-for-covers.png?v=20261209142049",
+      logo: "assets/band-run-for-covers.png?v=20261209142800",
       logoStyle: "boxed",
       subtitle: "Your favorite cover band's favorite cover band",
       links: [
-        { icon: "instagram", label: "Instagram", url: "https://www.instagram.com/run4covers" },
+        { icon: "instagram", label: "Instagram", url: "https://www.instagram.com/run4covers", style: "pulse" },
         { icon: "linktree",  label: "All Links", url: "https://linktr.ee/Runforcovers" },
       ],
     },
     {
       group: "Lame Genie",
-      logo: "assets/band-lame-genie.png?v=20261209142049",
+      logo: "assets/band-lame-genie.png?v=20261209142800",
       logoStyle: "wide",
       subtitle: "Video game music covers",
       links: [

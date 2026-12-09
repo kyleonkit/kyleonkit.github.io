@@ -194,7 +194,7 @@
       row.className = "chips";
       (l.links || []).filter((g) => !g.stat).forEach((g) => {
         const a = anchor(g.url);
-        a.className += " chip";
+        a.className += " chip" + (g.style ? " " + g.style : "");
         a.appendChild(iconEl(g.icon));
         const lab = document.createElement("span");
         lab.textContent = g.label;
