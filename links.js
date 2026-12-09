@@ -37,8 +37,18 @@ window.SITE = {
     { heading: "Bands" },
 
     {
+      group: "Run For Covers",
+      logo: "assets/band-run-for-covers.png?v=20261209142049",
+      logoStyle: "boxed",
+      subtitle: "Your favorite cover band's favorite cover band",
+      links: [
+        { icon: "instagram", label: "Instagram", url: "https://www.instagram.com/run4covers" },
+        { icon: "linktree",  label: "All Links", url: "https://linktr.ee/Runforcovers" },
+      ],
+    },
+    {
       group: "Lame Genie",
-      logo: "assets/band-lame-genie.png?v=20261202154328",
+      logo: "assets/band-lame-genie.png?v=20261209142049",
       logoStyle: "wide",
       subtitle: "Video game music covers",
       links: [
@@ -49,16 +59,6 @@ window.SITE = {
         { icon: "tiktok",    label: "TikTok",    stat: "27.8K", statLabel: "Followers",         url: "https://www.tiktok.com/@lamegenie" },
         { icon: "instagram", label: "Instagram", stat: "7.7K",  statLabel: "Followers",         url: "https://www.instagram.com/lamegenie" },
         { icon: "globe",     label: "Website",   url: "https://lamegenie.com" },
-      ],
-    },
-    {
-      group: "Run For Covers",
-      logo: "assets/band-run-for-covers.png?v=20261202154328",
-      logoStyle: "boxed",
-      subtitle: "Your favorite cover band's favorite cover band",
-      links: [
-        { icon: "instagram", label: "Instagram", url: "https://www.instagram.com/run4covers" },
-        { icon: "linktree",  label: "All Links", url: "https://linktr.ee/Runforcovers" },
       ],
     },
 
