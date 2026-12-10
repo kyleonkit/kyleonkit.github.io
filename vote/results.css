@@ -21,3 +21,4 @@ body.resapp { padding-top: env(safe-area-inset-top); }
 .res-feed .when { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .res-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
 .res-updated { text-align: center; color: var(--muted); font-size: 12px; margin: 0; }
+.res-feed.req .song-req { color: var(--yellow); font-weight: 800; white-space: normal; }

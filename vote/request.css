@@ -1,0 +1,28 @@
+/* Request-a-song page */
+.req-q { font-size: clamp(30px, 8.5vw, 44px); color: var(--text); }
+.hl-yellow { color: var(--yellow); }
+.req-sub { font-size: 17px; }
+.req-sub b { color: var(--text); }
+.req-form { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 10px; transition: opacity .2s; }
+.req-form.locked { opacity: .35; pointer-events: none; filter: grayscale(1); }
+.req-form .input.big { font-size: 19px; padding: 16px; }
+.req-form .error { color: var(--danger); font-weight: 700; min-height: 1.2em; margin: 0; }
+.req-form .lbl { font-family: var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--yellow); font-size: 14px; }
+body.no-scroll { overflow: hidden; }
+
+/* full-screen card the fan holds up for the band */
+.band-card { position: fixed; inset: 0; z-index: 100; background: #000; overflow: hidden; }
+.band-card.hidden { display: none; }
+.band-inner { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 4vmin 6vmin; box-sizing: border-box; }
+.band-label { font-family: var(--display); color: var(--pink); text-transform: uppercase; letter-spacing: .2em; font-size: clamp(14px, 4.2vmin, 40px); margin-bottom: 2vmin; }
+.band-song { font-family: var(--display); color: var(--yellow); text-transform: uppercase; line-height: 1.02;
+  overflow-wrap: normal; word-break: normal; max-width: 100%; text-shadow: 0 0 30px rgba(255,236,19,.35); animation: bandPop .45s cubic-bezier(.2,1.4,.4,1); }
+.band-logo { position: absolute; right: 3vmin; bottom: 3vmin; width: clamp(90px, 22vmin, 260px); height: auto; }
+.band-close { position: absolute; top: 3vmin; right: 3vmin; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #333;
+  background: #111; color: #888; font-size: 20px; cursor: pointer; }
+@keyframes bandPop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+/* phone held upright (iPhone can't lock orientation): turn the card sideways so it reads landscape */
+@media (orientation: portrait) {
+  .band-inner { width: 100vh; width: 100dvh; height: 100vw; transform-origin: top left; transform: translateX(100vw) rotate(90deg); }
+}

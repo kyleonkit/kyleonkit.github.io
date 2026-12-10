@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Request a Song · Run For Covers</title>
+  <meta name="description" content="Request a song from Run For Covers — show it to the band!">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="Request a song from Run For Covers!">
+  <meta property="og:description" content="Type it in, hit request, show it to the band.">
+  <meta property="og:image" content="https://kyleonkit.github.io/vote/logo.png">
+  <link rel="icon" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261210132327">
+  <link rel="stylesheet" href="request.css?v=20261210132327">
+</head>
+<body>
+  <div class="splash" id="splash" aria-hidden="true">
+    <img src="logo-wordmark.png" alt="" width="684" height="378">
+    <div class="splash-bar"><span></span></div>
+  </div>
+  <div id="demo" class="demo-banner hidden">DEMO MODE — requests are only saved in this browser.</div>
+
+  <main class="wrap">
+    <section>
+      <header class="brand">
+        <img class="wordmark" src="logo-wordmark.png" alt="Run For Covers" width="684" height="378">
+      </header>
+
+      <h2 class="headline req-q" id="question">Are you at <span class="hl-yellow" id="qVenue">the show</span><span id="qDate"></span>?</h2>
+      <p class="sub req-sub">Request a song and <b>show this to the band!</b></p>
+
+      <div id="followGate"></div>
+
+      <form class="req-form" id="reqForm" autocomplete="off">
+        <label class="lbl" for="song">What should we play?</label>
+        <input class="input big" id="song" maxlength="120" enterkeyhint="send" placeholder="Song name (and artist if you know it)">
+        <p class="error" id="err" role="alert"></p>
+        <button class="btn big" id="reqBtn" type="submit">Request</button>
+      </form>
+
+      <footer class="foot">
+        <div class="foot-title">More Run For Covers</div>
+        <div class="foot-links">
+          <a class="btn foot-btn" href="https://linktr.ee/Runforcovers" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M13.5 2h-3v6.2L6.2 4 4 6.1l4.4 4.3H2.2v3h6.2L4 17.8 6.1 20l5.9-5.9 5.9 5.9 2.1-2.2-4.4-4.4h6.2v-3h-6.2L20 6.1 17.8 4l-4.3 4.2z"/><path d="M10.5 15.5h3V22h-3z"/></svg>
+            <span>All our links</span>
+          </a>
+          <a class="btn foot-btn ghost-ig" href="https://www.instagram.com/run4covers/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg>
+            <span>@run4covers</span>
+          </a>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- full-screen card to show the band -->
+  <div class="band-card hidden" id="bandCard" role="dialog" aria-label="Your song request">
+    <div class="band-inner" id="bandInner">
+      <div class="band-label">Song request</div>
+      <div class="band-song" id="bandSong"></div>
+      <img class="band-logo" src="logo-wordmark.png" alt="Run For Covers">
+      <button class="band-close" id="bandClose" type="button" aria-label="Close">✕</button>
+    </div>
+  </div>
+
+  <script src="config.js?v=20261210132327"></script>
+  <script src="api.js?v=20261210132327"></script>
+  <script src="request.js?v=20261210132327"></script>
+</body>
+</html>

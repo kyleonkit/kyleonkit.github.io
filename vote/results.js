@@ -42,7 +42,7 @@
     $("openAdmin").href = "admin.html#key=" + encodeURIComponent(k);
     await load();
     hideSplash();
-    if (!unsub) unsub = R4C.subscribe(load, { realtime: true, interval: () => 8000 });
+    if (!unsub) { unsub = R4C.subscribe(load, { realtime: true, interval: () => 8000 }); setInterval(() => { if (!document.hidden) load(); }, 15000); } // requests are private, so no realtime push for them
   }
   $("loginForm").addEventListener("submit", (e) => { e.preventDefault(); unlock($("keyIn").value.trim()); });
 
@@ -50,7 +50,8 @@
   async function load() {
     if (!key) return;
     try {
-      data = await A.dashboard(key);
+      const [dash, reqs] = await Promise.all([A.dashboard(key), A.requests(key, 15).catch(() => [])]);
+      data = dash; data.requests = reqs || [];
       if (data.state && data.state.server_now) clockOffset = new Date(data.state.server_now) - Date.now();
       render(); tick();
       $("rUpdated").textContent = "Updated " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" });
@@ -88,6 +89,9 @@
         <span class="count">${pct}%<small>${x.votes} vote${x.votes === 1 ? "" : "s"}</small></span></div></li>`;
     }).join("") || `<li class="hint">No songs on the list yet.</li>`;
 
+    $("rReqs").innerHTML = data.requests.map((q) =>
+      `<li><span class="who">🎤</span><span class="what song-req">${esc(q.song)}</span><span class="when" data-t="${esc(q.created_at)}">${ago(q.created_at)}</span></li>`
+    ).join("") || `<li class="muted">No requests yet. Share kyleonkit.github.io/vote/request.html</li>`;
     $("rFeed").innerHTML = data.votes.slice(0, 12).map((v) =>
       `<li><span class="who">${v.voter_name ? esc(v.voter_name) : "Someone"}</span><span class="what">${esc(v.song_title)}${v.change_count ? " <em>(switched)</em>" : ""}</span><span class="when" data-t="${esc(v.changed_at || v.created_at)}">${ago(v.changed_at || v.created_at)}</span></li>`
     ).join("") || `<li class="muted">Nobody yet.</li>`;
@@ -95,7 +99,7 @@
 
   function tick() {
     const s = data && data.state && data.state.show, el = $("timer");
-    document.querySelectorAll("#rFeed .when").forEach((n) => { n.textContent = ago(n.dataset.t); });
+    document.querySelectorAll(".res-feed .when").forEach((n) => { n.textContent = ago(n.dataset.t); });
     if (!s || !s.vote_starts || !s.voting_open) { el.classList.add("hidden"); return; }
     const now = Date.now() + clockOffset, start = new Date(s.vote_starts).getTime(), end = new Date(s.vote_ends).getTime();
     if (now >= end) { el.classList.add("hidden"); return; }

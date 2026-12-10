@@ -88,6 +88,7 @@
       publicState: () => rpc("get_public_state", { p_device: deviceId() }),
       vote: (songId, name, followed) => rpc("cast_vote", { p_song_id: songId, p_device: deviceId(), p_name: name || "", p_followed: !!followed }),
       changeVote: (songId) => rpc("change_vote", { p_song_id: songId, p_device: deviceId() }),
+      requestSong: (song, followed) => rpc("request_song", { p_song: song, p_device: deviceId(), p_followed: !!followed }),
       subscribe,
       admin: {
         check: (k) => rpc("admin_check", { p_key: k }),
@@ -111,6 +112,7 @@
         deleteVote: (k, id) => rpc("admin_delete_vote", { p_key: k, p_vote_id: id }),
         resetVotes: (k, showId) => rpc("admin_reset_votes", { p_key: k, p_show_id: showId }),
         changeKey: (k, nk) => rpc("admin_change_key", { p_key: k, p_new_key: nk }),
+        requests: (k, limit) => rpc("admin_requests", { p_key: k, p_limit: limit || 50 }),
       },
     };
   }
@@ -181,6 +183,18 @@
         if (!s) return { show: null, songs: [] };
         const mine = d.votes.find((v) => v.show_id === sid && v.device_id === deviceId());
         return Object.assign(showJson(d, sid, s.show_results !== "hidden"), { my_vote: mine ? mine.song_id : null });
+      }),
+      requestSong: wrap((song, followed) => {
+        const d = load(); d.requests = d.requests || [];
+        const clean = String(song || "").trim().replace(/\s+/g, " ");
+        if (!clean) return { ok: false, error: "song_required" };
+        if (clean.length > 120) return { ok: false, error: "too_long" };
+        const dev = deviceId(), now = Date.now();
+        if (d.requests.some((r) => r.device_id === dev && now - new Date(r.created_at) < 30e3)) return { ok: false, error: "slow_down" };
+        const s = d.shows.find((x) => x.id === d.current);
+        d.requests.push({ id: ++d.seq, show_id: d.current, song: clean, device_id: dev, tapped_follow: !!followed,
+          created_at: new Date().toISOString(), emailed_at: null, venue: s && s.venue, show_date: s && s.show_date });
+        save(d); return { ok: true, id: d.seq, song: clean };
       }),
       vote: wrap((songId, name, followed) => {
         const d = load(); const sid = d.current; const s = d.shows.find((x) => x.id === sid);
@@ -291,6 +305,10 @@
         resetVotes: wrap((k, sid) => {
           const d = load(); auth(d, k); const n = d.votes.filter((v) => v.show_id === sid).length;
           d.votes = d.votes.filter((v) => v.show_id !== sid); save(d); return { ok: true, deleted: n };
+        }),
+        requests: wrap((k, limit) => {
+          const d = load(); auth(d, k);
+          return (d.requests || []).slice().reverse().slice(0, limit || 50);
         }),
         changeKey: wrap((k, nk) => {
           const d = load(); auth(d, k);

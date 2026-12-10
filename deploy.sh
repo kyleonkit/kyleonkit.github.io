@@ -7,7 +7,7 @@ set -e
 cd "$(dirname "$0")"
 MSG="${1:-Update links}"
 V=$(date +%Y%m%d%H%M%S)
-sed -i -E "s#(style.css|links.js|app.js|game.css|game.js|vote.js|admin.js|admin.css|api.js|config.js|results.js|results.css|assets/[a-z-]+.png)\?v=[0-9]+#\1?v=$V#g" index.html links.js game/index.html vote/index.html vote/admin.html vote/results.html
+sed -i -E "s#(style.css|links.js|app.js|game.css|game.js|vote.js|admin.js|admin.css|api.js|config.js|results.js|results.css|request.js|request.css|assets/[a-z-]+.png)\?v=[0-9]+#\1?v=$V#g" index.html links.js game/index.html vote/index.html vote/admin.html vote/results.html vote/request.html
 
 export GH_TOKEN=$(gh auth token --user kyleonkit)
 git add -A
