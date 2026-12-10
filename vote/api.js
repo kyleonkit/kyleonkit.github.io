@@ -86,7 +86,7 @@
     }
     return {
       publicState: () => rpc("get_public_state", { p_device: deviceId() }),
-      vote: (songId, name) => rpc("cast_vote", { p_song_id: songId, p_device: deviceId(), p_name: name || "" }),
+      vote: (songId, name, followed) => rpc("cast_vote", { p_song_id: songId, p_device: deviceId(), p_name: name || "", p_followed: !!followed }),
       changeVote: (songId) => rpc("change_vote", { p_song_id: songId, p_device: deviceId() }),
       subscribe,
       admin: {
@@ -95,7 +95,7 @@
         saveShow: (k, s) => rpc("admin_save_show", {
           p_key: k, p_show_id: s.id, p_name: s.name, p_venue: s.venue, p_show_date: s.show_date || null,
           p_voting_open: s.voting_open, p_one_per_ip: s.one_per_ip, p_require_name: s.require_name,
-          p_show_results: s.show_results,
+          p_show_results: s.show_results, p_require_follow: !!s.require_follow,
         }),
         newShow: (k, s) => rpc("admin_new_show", {
           p_key: k, p_name: s.name, p_venue: s.venue, p_show_date: s.show_date || null, p_copy_songs: !!s.copy_songs,
@@ -166,7 +166,7 @@
         const mine = d.votes.find((v) => v.show_id === sid && v.device_id === deviceId());
         return Object.assign(showJson(d, sid, s.show_results !== "hidden"), { my_vote: mine ? mine.song_id : null });
       }),
-      vote: wrap((songId, name) => {
+      vote: wrap((songId, name, followed) => {
         const d = load(); const sid = d.current; const s = d.shows.find((x) => x.id === sid);
         if (!s) return { ok: false, error: "no_show" };
         if (!s.voting_open) return { ok: false, error: "closed" };
@@ -181,7 +181,7 @@
           if (ex) return { ok: false, error: "ip_already_voted", song_id: ex.song_id };
         }
         d.votes.push({ id: ++d.seq, show_id: sid, song_id: songId, device_id: dev, voter_name: nm, ip: DEMO_IP,
-          user_agent: navigator.userAgent, created_at: new Date().toISOString() });
+          user_agent: navigator.userAgent, created_at: new Date().toISOString(), tapped_follow: !!followed });
         save(d); return { ok: true, song_id: songId };
       }),
       changeVote: wrap((songId) => {
@@ -217,13 +217,14 @@
               unique_devices: new Set(vs.map((v) => v.device_id)).size,
               named: vs.filter((v) => v.voter_name).length,
               changed: vs.filter((v) => v.change_count > 0).length,
+              followed: vs.filter((v) => v.tapped_follow).length,
               first_vote: times[0] || null, last_vote: times[times.length - 1] || null },
           };
         }),
         saveShow: wrap((k, s) => {
           const d = load(); auth(d, k); const sh = d.shows.find((x) => x.id === s.id);
           Object.assign(sh, { name: (s.name || "").trim() || sh.name, venue: (s.venue || "").trim(), show_date: s.show_date || null,
-            voting_open: !!s.voting_open, one_per_ip: !!s.one_per_ip, require_name: !!s.require_name, show_results: s.show_results });
+            voting_open: !!s.voting_open, one_per_ip: !!s.one_per_ip, require_name: !!s.require_name, require_follow: !!s.require_follow, show_results: s.show_results });
           save(d); return { ok: true };
         }),
         newShow: wrap((k, s) => {
@@ -231,7 +232,7 @@
           const id = ++d.seq;
           d.shows.push({ id, name: (s.name || "").trim() || "Run For Covers Live", venue: (s.venue || "").trim(),
             show_date: s.show_date || null, voting_open: true, one_per_ip: !!old.one_per_ip,
-            require_name: !!old.require_name, show_results: old.show_results || "after_vote", created_at: new Date().toISOString() });
+            require_name: !!old.require_name, require_follow: !!old.require_follow, show_results: old.show_results || "after_vote", created_at: new Date().toISOString() });
           if (s.copy_songs) d.songs.filter((x) => x.show_id === d.current).forEach((x) =>
             d.songs.push({ ...x, id: ++d.seq, show_id: id }));
           d.current = id; save(d); return { ok: true, show_id: id };

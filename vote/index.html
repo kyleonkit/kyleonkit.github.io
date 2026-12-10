@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261210105219">
+  <link rel="stylesheet" href="style.css?v=20261210110340">
 </head>
 <body>
   <div id="demo" class="demo-banner hidden">DEMO MODE — votes are only saved in this browser. <button id="newPerson" type="button">Pretend to be someone else</button></div>
@@ -32,12 +32,25 @@
 
       <div class="status-row"><span class="live" id="live"><span class="dot"></span><span id="liveText">Live results</span></span></div>
 
+      <div id="followGate"></div>
       <div class="change-row hidden" id="changeRow"><button class="btn ghost" id="changeBtn" type="button">↺ Change my vote</button></div>
 
       <div id="notice"></div>
       <ul class="songs" id="songs" aria-live="polite"><li class="notice">Loading the setlist…</li></ul>
 
-      <p class="foot">Run For Covers · <a href="https://www.instagram.com/run4covers" target="_blank" rel="noopener">@run4covers</a></p>
+      <footer class="foot">
+        <div class="foot-title">More Run For Covers</div>
+        <div class="foot-links">
+          <a class="btn foot-btn" href="https://linktr.ee/Runforcovers" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M13.5 2h-3v6.2L6.2 4 4 6.1l4.4 4.3H2.2v3h6.2L4 17.8 6.1 20l5.9-5.9 5.9 5.9 2.1-2.2-4.4-4.4h6.2v-3h-6.2L20 6.1 17.8 4l-4.3 4.2z"/><path d="M10.5 15.5h3V22h-3z"/></svg>
+            <span>All our links</span>
+          </a>
+          <a class="btn foot-btn ghost-ig" href="https://www.instagram.com/run4covers/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg>
+            <span>@run4covers</span>
+          </a>
+        </div>
+      </footer>
     </section>
 
     <aside class="qr-side hidden" id="qrSide">
@@ -57,7 +70,8 @@
     </div>
   </div>
 
-  <script src="config.js?v=20261210105219"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="config.js?v=20261210110340"></script>
   <script>
     // The realtime library + QR code are only needed on the big-screen view; phones skip ~60 KB.
     if (/[?&]screen/.test(location.search)) {
@@ -65,7 +79,7 @@
       document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script>');
     }
   </script>
-  <script src="api.js?v=20261210105219"></script>
-  <script src="vote.js?v=20261210105219"></script>
+  <script src="api.js?v=20261210110340"></script>
+  <script src="vote.js?v=20261210110340"></script>
 </body>
 </html>

@@ -9,6 +9,10 @@
   let selected = null;
   let busy = false;
   let lastError = "";
+  let followed = false; // tapped "Follow @run4covers" (honor system — Instagram can't confirm follows)
+  try { followed = localStorage.getItem("r4c-followed") === "1"; } catch (e) {}
+  const IG_URL = "https://www.instagram.com/run4covers/";
+  const IG_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg>';
   let changing = false; // "Change my vote" mode
   let blocked = false; // this network already voted (IP limit) — show results instead of the picker
 
@@ -63,6 +67,7 @@
     if (!open || !hasVote) changing = false;
     const counts = state.total != null;
     const picking = open && !SCREEN && (!voted || changing);
+    const needFollow = !!s.require_follow && !followed && picking && !changing;
     const showBars = counts && (SCREEN || s.show_results === "always" || (!picking && (voted || !open)));
     const ranked = showBars && !picking;
 
@@ -81,8 +86,16 @@
       $("sub").textContent = showBars ? "Watch the results change as more people vote." : "Results will be revealed from the stage.";
     } else {
       $("headline").innerHTML = `You pick <span class="hl-pink">our last song</span>`;
-      $("sub").textContent = "Tap a song, then lock in your vote. One vote per person.";
+      $("sub").textContent = needFollow ? "Follow us on Instagram to unlock voting, then pick a song."
+        : "Tap a song, then lock in your vote. One vote per person.";
     }
+    // follow gate
+    $("followGate").innerHTML = needFollow
+      ? `<div class="follow-card"><div class="follow-step">Step 1</div><strong>Follow us to unlock voting</strong>
+           <a class="btn ig big" id="igBtn" href="${IG_URL}" target="_blank" rel="noopener">${IG_ICON}<span>Follow @run4covers</span></a>
+           <small>Opens Instagram — come back here to vote.</small></div>`
+      : (s.require_follow && followed && picking && !changing && !voted)
+        ? `<div class="follow-done">✓ Thanks for the follow! Now pick a song.</div>` : "";
     const live = $("live");
     live.classList.toggle("closed", !open);
     $("liveText").textContent = !open ? "Voting closed" + (counts ? ` · ${state.total} votes` : "")
@@ -103,7 +116,8 @@
     if (!list.length) {
       $("songs").innerHTML = `<li class="notice"><strong>Setlist coming soon</strong>Check back in a minute.</li>`;
     } else {
-      const canPick = picking;
+      const canPick = picking && !needFollow;
+      $("songs").classList.toggle("locked", needFollow);
       $("songs").innerHTML = list.map((x, i) => {
         const pct = showBars && state.total ? Math.round((x.votes / state.total) * 100) : 0;
         const leader = showBars && max > 0 && x.votes === max;
@@ -132,6 +146,36 @@
     $("err").textContent = lastError;
   }
 
+  // ---------- celebration after a vote ----------
+  const COLORS = ["#ffec13", "#ff2fd1", "#3dff6e", "#8a3ffc", "#ffffff"];
+  function celebrate(songTitle, big) {
+    const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try { if (navigator.vibrate) navigator.vibrate(big ? [60, 40, 60, 40, 160] : [50, 30, 80]); } catch (e) {}
+    const flash = document.createElement("div"); flash.className = "flash"; document.body.appendChild(flash);
+    setTimeout(() => flash.remove(), 1000);
+    const wrap = document.createElement("div"); wrap.className = "celebrate";
+    const lines = big ? ["You're in!", "Rock on!", "Let's go!", "Crowd pick!"] : ["Switched!", "Changed it up!"];
+    wrap.innerHTML = `<div class="burst"><b>${lines[Math.floor(Math.random() * lines.length)]}</b><span>${esc(songTitle || "")}</span></div>`;
+    document.body.appendChild(wrap);
+    setTimeout(() => wrap.remove(), 2500);
+    if (!reduce) { document.body.classList.add("shake"); setTimeout(() => document.body.classList.remove("shake"), 500); }
+    if (typeof confetti !== "function" || reduce) return;
+    const base = { colors: COLORS, disableForReducedMotion: true, zIndex: 45 };
+    // center explosion
+    confetti({ ...base, particleCount: big ? 160 : 80, spread: 100, startVelocity: 55, origin: { y: 0.55 }, scalar: 1.1 });
+    confetti({ ...base, particleCount: big ? 40 : 20, spread: 120, startVelocity: 40, shapes: ["star"], scalar: 1.6, origin: { y: 0.5 } });
+    if (!big) return;
+    // side cannons for ~2.5 s
+    const end = Date.now() + 2500;
+    (function frame() {
+      confetti({ ...base, particleCount: 6, angle: 60, spread: 60, startVelocity: 65, origin: { x: 0, y: 0.75 } });
+      confetti({ ...base, particleCount: 6, angle: 120, spread: 60, startVelocity: 65, origin: { x: 1, y: 0.75 } });
+      if (Date.now() < end) requestAnimationFrame(frame);
+    })();
+    // finale shower from the top
+    setTimeout(() => confetti({ ...base, particleCount: 200, spread: 160, startVelocity: 30, gravity: 0.9, ticks: 300, origin: { y: -0.1 } }), 900);
+  }
+
   async function refresh() {
     try {
       state = await R4C.publicState();
@@ -150,6 +194,15 @@
     render();
   });
   $("name").addEventListener("input", render);
+  $("followGate").addEventListener("click", (e) => {
+    if (!e.target.closest("#igBtn")) return;
+    // the link opens Instagram in a new tab / the app; unlock voting here
+    setTimeout(() => {
+      followed = true;
+      try { localStorage.setItem("r4c-followed", "1"); } catch (err) {}
+      render();
+    }, 400);
+  });
   $("changeBtn").addEventListener("click", () => {
     changing = true; selected = state.my_vote; lastError = ""; render();
     window.scrollTo({ top: $("headline").offsetTop - 10, behavior: "smooth" });
@@ -160,15 +213,18 @@
     busy = true; lastError = ""; render();
     try {
       if (changing) {
+        const target = (state.songs.find((x) => x.id === selected) || {}).title;
         const r = await R4C.changeVote(selected);
-        if (r.ok) { changing = false; selected = null; }
+        if (r.ok) { changing = false; selected = null; celebrate(target, false); }
         else lastError = ERR[r.error] || "Couldn't change your vote — try again.";
         busy = false;
         return void (await refresh());
       }
       const name = $("name").value.trim();
       try { localStorage.setItem("r4c-name", name); } catch (e) {}
-      const r = await R4C.vote(selected, name);
+      const target = (state.songs.find((x) => x.id === selected) || {}).title;
+      const r = await R4C.vote(selected, name, followed);
+      if (r.ok) { celebrate(target, true); window.scrollTo({ top: 0, behavior: "smooth" }); }
       if (!r.ok) lastError = ERR[r.error] || "Something went wrong — try again.";
       if (r.ok || r.error === "already_voted" || r.error === "ip_already_voted") selected = null;
       if (r.error === "ip_already_voted") blocked = true;

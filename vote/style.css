@@ -111,7 +111,7 @@ body.screen .venue { font-size: 5vh; }
 .demo-banner { position: relative; z-index: 2; background: var(--purple); color: #fff; text-align: center; font-size: 13px; font-weight: 700; padding: 8px 12px; }
 .demo-banner a, .demo-banner button { color: #fff; background: none; border: 0; text-decoration: underline; cursor: pointer; font-weight: 700; padding: 0; }
 .foot { text-align: center; color: var(--muted); font-size: 13px; margin-top: 30px; }
-.foot a { color: var(--muted); }
+.foot a:not(.btn) { color: var(--muted); }
 
 /* big screen mode (?screen) */
 body.screen .wrap { max-width: 1400px; padding: 3vh 4vw; display: grid; grid-template-columns: 1fr minmax(260px, 30%); gap: 4vw; align-items: start; }
@@ -131,3 +131,39 @@ body.screen .song .num { font-size: 3vh; width: 4vh; }
 .qr-side .total { font-family: var(--display); font-size: 9vh; line-height: 1; margin-top: 3vh; color: var(--green); }
 .qr-side .total small { display: block; font-family: var(--body); font-size: 2vh; color: var(--muted); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 @media (max-width: 800px) { body.screen .wrap { grid-template-columns: 1fr; } }
+
+/* follow gate */
+.follow-card { border: 2px solid var(--pink); border-radius: var(--radius); background: rgba(255,47,209,.08); padding: 18px 16px; margin: 0 0 16px; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.follow-card strong { font-family: var(--display); text-transform: uppercase; font-size: 22px; line-height: 1.05; }
+.follow-card small { color: var(--muted); font-size: 13px; }
+.follow-step { font-family: var(--display); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--pink); }
+.btn.ig { background: linear-gradient(45deg, #feda75, #fa7e1e 25%, #d62976 50%, #962fbf 75%, #4f5bd5); color: #fff; text-transform: none; font-size: 18px; }
+.follow-done { text-align: center; color: var(--green); font-weight: 800; margin: 0 0 14px; }
+.songs.locked { opacity: .4; filter: grayscale(.6); }
+
+/* footer */
+.foot { margin-top: 36px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.foot-title { font-family: var(--display); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.foot-links { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: 100%; }
+.foot-btn { flex: 1 1 160px; max-width: 260px; background: var(--green); color: #000; text-transform: none; font-size: 16px; }
+.foot-btn.ghost-ig { background: transparent; color: var(--text); border-color: var(--line); }
+body.screen .foot { display: none; }
+
+/* vote celebration */
+.celebrate { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; pointer-events: none; background: rgba(0,0,0,.72); animation: dim 2.4s ease forwards; }
+@keyframes dim { 0% { opacity: 0; } 10% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+.celebrate .burst { text-align: center; animation: pop 2.4s cubic-bezier(.2,1.4,.4,1) forwards; }
+.celebrate .burst b { display: block; font-family: var(--display); text-transform: uppercase; font-size: clamp(44px, 15vw, 88px); line-height: .9; color: var(--yellow); text-shadow: 0 0 30px rgba(255,236,19,.6), 4px 4px 0 var(--pink); transform: rotate(-4deg); }
+.celebrate .burst span { display: inline-block; margin-top: 14px; font-weight: 800; font-size: 18px; background: var(--pink); color: #000; padding: 6px 14px; border-radius: 999px; max-width: 86vw; }
+@keyframes pop {
+  0% { transform: scale(.2); opacity: 0; }
+  15% { transform: scale(1.15); opacity: 1; }
+  25% { transform: scale(1); }
+  80% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+.flash { position: fixed; inset: 0; z-index: 39; pointer-events: none; background: radial-gradient(circle, rgba(255,236,19,.35), rgba(255,47,209,.15) 50%, transparent 75%); animation: flash .9s ease-out forwards; }
+@keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+body.shake .wrap { animation: shake .45s; }
+@keyframes shake { 20% { transform: translateX(-6px) rotate(-.5deg); } 40% { transform: translateX(6px) rotate(.5deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .celebrate .burst, body.shake .wrap { animation: none; } }

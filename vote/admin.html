@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261210105219">
-  <link rel="stylesheet" href="admin.css?v=20261210105219">
+  <link rel="stylesheet" href="style.css?v=20261210110340">
+  <link rel="stylesheet" href="admin.css?v=20261210110340">
 </head>
 <body>
   <div id="demo" class="demo-banner hidden">DEMO MODE — data lives only in this browser. Admin key is <b>demo</b>.</div>
@@ -63,6 +63,7 @@
         <div class="toggles">
           <label class="tog"><input type="checkbox" id="fOpen"><span class="sw"></span><span><b>Voting open</b><small>Turn off to stop votes (results stay up).</small></span></label>
           <label class="tog"><input type="checkbox" id="fReq"><span class="sw"></span><span><b>Require a name</b><small>Voters must type a first name.</small></span></label>
+          <label class="tog"><input type="checkbox" id="fFollow"><span class="sw"></span><span><b>Follow @run4covers to unlock voting</b><small>Shows a "Follow us" button first; voting unlocks after they tap it. Honor system — Instagram doesn't let websites check who follows you.</small></span></label>
           <label class="tog"><input type="checkbox" id="fIp"><span class="sw"></span><span><b>One vote per IP address</b><small class="warn">Careful: everyone on the venue Wi-Fi shares ONE IP, and phone carriers often share IPs too — this can block real fans. One vote per phone is always on.</small></span></label>
         </div>
         <label class="lbl" for="fResults">Who sees results?</label>
@@ -162,10 +163,10 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="config.js?v=20261210105219"></script>
+  <script src="config.js?v=20261210110340"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <script src="api.js?v=20261210105219"></script>
-  <script src="admin.js?v=20261210105219"></script>
+  <script src="api.js?v=20261210110340"></script>
+  <script src="admin.js?v=20261210110340"></script>
 </body>
 </html>
