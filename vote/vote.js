@@ -218,20 +218,32 @@
     setTimeout(() => wrap.remove(), 2500);
     if (!reduce) { document.body.classList.add("shake"); setTimeout(() => document.body.classList.remove("shake"), 500); }
     if (typeof confetti !== "function" || reduce) return;
-    const base = { colors: COLORS, disableForReducedMotion: true, zIndex: 45 };
+    const fire = confettiCannon();
+    const base = { colors: COLORS, disableForReducedMotion: true, ticks: 420 };   // long enough to fall off the bottom
     // center explosion
-    confetti({ ...base, particleCount: big ? 160 : 80, spread: 100, startVelocity: 55, origin: { y: 0.55 }, scalar: 1.1 });
-    confetti({ ...base, particleCount: big ? 40 : 20, spread: 120, startVelocity: 40, shapes: ["star"], scalar: 1.6, origin: { y: 0.5 } });
+    fire({ ...base, particleCount: big ? 160 : 80, spread: 100, startVelocity: 55, origin: { y: 0.55 }, scalar: 1.1 });
+    fire({ ...base, particleCount: big ? 40 : 20, spread: 120, startVelocity: 40, shapes: ["star"], scalar: 1.6, origin: { y: 0.5 } });
     if (!big) return;
     // side cannons for ~2.5 s
     const end = Date.now() + 2500;
     (function frame() {
-      confetti({ ...base, particleCount: 6, angle: 60, spread: 60, startVelocity: 65, origin: { x: 0, y: 0.75 } });
-      confetti({ ...base, particleCount: 6, angle: 120, spread: 60, startVelocity: 65, origin: { x: 1, y: 0.75 } });
+      fire({ ...base, particleCount: 6, angle: 62, spread: 55, startVelocity: 80, origin: { x: 0, y: 1 } });
+      fire({ ...base, particleCount: 6, angle: 118, spread: 55, startVelocity: 80, origin: { x: 1, y: 1 } });
       if (Date.now() < end) requestAnimationFrame(frame);
     })();
     // finale shower from the top
-    setTimeout(() => confetti({ ...base, particleCount: 200, spread: 160, startVelocity: 30, gravity: 0.9, ticks: 300, origin: { y: -0.1 } }), 900);
+    setTimeout(() => fire({ ...base, particleCount: 200, spread: 160, startVelocity: 30, gravity: 0.9, ticks: 520, origin: { y: -0.1 } }), 900);
+  }
+
+  // Confetti draws on its own layer pinned to the bottom of the *visible* screen (100dvh),
+  // so iPhone toolbars showing/hiding never leave a strip at the bottom where it gets cut off.
+  let cannon = null;
+  function confettiCannon() {
+    if (cannon) return cannon;
+    const c = document.createElement("canvas"); c.className = "confetti-layer"; c.setAttribute("aria-hidden", "true");
+    document.body.appendChild(c);
+    cannon = confetti.create(c, { resize: true, useWorker: true });
+    return cannon;
   }
 
   async function refresh() {
