@@ -70,7 +70,7 @@
     try { localStorage.setItem(KEY_STORE, k); } catch (e) {}
     $("login").classList.add("hidden"); $("app").classList.remove("hidden");
     await load();
-    if (!unsub) unsub = R4C.subscribe(load);
+    if (!unsub) unsub = R4C.subscribe(load, { realtime: true, interval: () => 10000 });
   }
   $("loginForm").addEventListener("submit", (e) => { e.preventDefault(); unlock($("keyIn").value.trim()); });
   $("logout").onclick = () => lock("Locked. Use the admin link or key to get back in.");

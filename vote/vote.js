@@ -182,5 +182,13 @@
   try { $("name").value = localStorage.getItem("r4c-name") || ""; } catch (e) {}
 
   refresh();
-  R4C.subscribe(refresh);
+  // Phones poll (cheap on the free plan); only the big screen opens a live websocket.
+  function pollMs() {
+    const s = state && state.show;
+    if (!s) return 20000;
+    if (SCREEN) return 5000;
+    const watchingResults = state.total != null && (state.my_vote != null || blocked || s.show_results === "always");
+    return s.voting_open && watchingResults ? 6000 : 15000;
+  }
+  R4C.subscribe(refresh, { realtime: SCREEN, interval: pollMs });
 })();

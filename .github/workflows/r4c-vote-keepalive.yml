@@ -1,0 +1,25 @@
+# Keeps the Run For Covers vote database awake.
+# Supabase pauses free projects after ~7 days without traffic; one tiny read a day prevents that.
+name: R4C vote keep-alive
+
+on:
+  schedule:
+    - cron: "17 14 * * *"   # daily, ~9-10am Boston time
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        run: |
+          # URL + publishable key are already public in vote/config.js
+          code=$(curl -s -o /tmp/out.json -w "%{http_code}" -X POST \
+            "https://yxvotzfcfzbozfzrlxjg.supabase.co/rest/v1/rpc/get_public_state" \
+            -H "apikey: sb_publishable_QaSZjJZ3412QsbJBxOvzvQ_6I16aIce" \
+            -H "Content-Type: application/json" -d '{"p_device":null}')
+          echo "HTTP $code"; head -c 300 /tmp/out.json; echo
+          test "$code" = "200"

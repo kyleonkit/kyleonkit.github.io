@@ -31,30 +31,58 @@
   }
 
   // ---------- Supabase backend ----------
+  // Free-tier friendly: plain fetch() calls for everything (no 50 KB library on
+  // phones), and live websockets only where asked for (big screen + admin).
+  // Supabase free plan allows ~200 realtime connections / ~100 msgs/sec, so
+  // a packed room of phones polls lightly instead.
   function supabaseBackend() {
-    const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
-      auth: { persistSession: false },
-    });
+    const base = cfg.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/";
     async function rpc(fn, args) {
-      const { data, error } = await sb.rpc(fn, args || {});
-      if (error) {
-        const e = new Error(/bad_admin_key/.test(error.message) ? "bad_admin_key" : error.message);
-        throw e;
+      const res = await fetch(base + fn, {
+        method: "POST",
+        headers: { apikey: cfg.supabaseAnonKey, "Content-Type": "application/json" },
+        body: JSON.stringify(args || {}),
+      });
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) {}
+      if (!res.ok) {
+        const msg = (data && data.message) || ("HTTP " + res.status);
+        throw new Error(/bad_admin_key/.test(msg) ? "bad_admin_key" : msg);
       }
       return data;
     }
-    function subscribe(onChange) {
-      let t = null;
-      const fire = () => { clearTimeout(t); t = setTimeout(onChange, 250); };
-      const ch = sb.channel("r4c-" + Math.random().toString(36).slice(2));
-      ["tallies", "songs", "shows", "app_state"].forEach((table) =>
-        ch.on("postgres_changes", { event: "*", schema: "public", table }, fire));
-      ch.subscribe();
-      // safety net if a websocket drops (phones sleeping, venue Wi-Fi…)
-      const poll = setInterval(fire, 15000);
+    let sb = null;
+    function client() {
+      if (!sb && window.supabase) sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: false } });
+      return sb;
+    }
+    // opts.realtime: open a websocket (screen/admin only)
+    // opts.interval(): ms between polls; called each time so pages can speed up/slow down
+    function subscribe(onChange, opts) {
+      opts = opts || {};
+      let live = false, timer = null, last = 0, pending = null, ch = null, stopped = false;
+      const fire = () => { // throttle: at most one refresh per 1.5 s
+        const wait = 1500 - (Date.now() - last);
+        if (wait <= 0) { last = Date.now(); onChange(); }
+        else if (!pending) pending = setTimeout(() => { pending = null; last = Date.now(); onChange(); }, wait);
+      };
+      const loop = () => {
+        if (stopped) return;
+        let ms = opts.interval ? opts.interval() : 15000;
+        if (live) ms = Math.max(ms, 60000); // websocket is pushing changes; poll is just a safety net
+        timer = setTimeout(() => { if (!document.hidden) fire(); loop(); }, ms);
+      };
+      loop();
       const vis = () => { if (!document.hidden) fire(); };
       document.addEventListener("visibilitychange", vis);
-      return () => { clearInterval(poll); document.removeEventListener("visibilitychange", vis); sb.removeChannel(ch); };
+      if (opts.realtime && client()) {
+        ch = sb.channel("r4c-" + Math.random().toString(36).slice(2));
+        ["tallies", "songs", "shows", "app_state"].forEach((table) =>
+          ch.on("postgres_changes", { event: "*", schema: "public", table }, fire));
+        ch.subscribe((status) => { live = status === "SUBSCRIBED"; if (live) fire(); });
+      }
+      return () => { stopped = true; clearTimeout(timer); clearTimeout(pending); document.removeEventListener("visibilitychange", vis); if (ch) sb.removeChannel(ch); };
     }
     return {
       publicState: () => rpc("get_public_state", { p_device: deviceId() }),
