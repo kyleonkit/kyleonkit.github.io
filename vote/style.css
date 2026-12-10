@@ -35,7 +35,8 @@ button { font: inherit; color: inherit; }
 
 /* header */
 .brand { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
-.brand img { width: 132px; height: 132px; display: block; }
+.brand img { display: block; }
+.brand img.wordmark { width: min(300px, 78vw); height: auto; margin: 8px 0 6px; filter: drop-shadow(0 0 24px rgba(255,236,19,.25)); }
 .kicker { font-family: var(--display); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--green); }
 .show-name { font-family: var(--display); font-size: clamp(26px, 7vw, 40px); line-height: 1; margin: 0; text-transform: uppercase; }
 .show-meta { color: var(--muted); font-size: 15px; }
@@ -109,7 +110,7 @@ button { font: inherit; color: inherit; }
 
 /* big screen mode (?screen) */
 body.screen .wrap { max-width: 1400px; padding: 3vh 4vw; display: grid; grid-template-columns: 1fr minmax(260px, 30%); gap: 4vw; align-items: start; }
-body.screen .brand img { width: 14vh; height: 14vh; }
+body.screen .brand img.wordmark { width: auto; height: 16vh; }
 body.screen .headline { font-size: 6vh; margin-top: 2vh; }
 body.screen .song { min-height: 8vh; padding: 1.6vh 2vw; }
 body.screen .song .title { font-size: 3.4vh; }
