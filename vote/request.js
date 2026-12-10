@@ -86,6 +86,7 @@
     $("bandSong").textContent = song;
     $("bandArtist").textContent = artist || "";
     $("bandCard").classList.remove("hidden");
+    if (!(history.state && history.state.card)) history.pushState({ card: 1 }, "");   // back button closes the card
     document.body.classList.add("no-scroll");
     try { await document.documentElement.requestFullscreen({ navigationUI: "hide" }); } catch (e) {}
     try { await screen.orientation.lock("landscape"); } catch (e) {}  // Android; iPhone rotates the card instead
@@ -97,7 +98,8 @@
     try { screen.orientation.unlock(); } catch (e) {}
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
-  $("bandClose").addEventListener("click", closeCard);
+  $("bandClose").addEventListener("click", () => { if (history.state && history.state.card) history.back(); else closeCard(); });
+  window.addEventListener("popstate", () => { if (!$("bandCard").classList.contains("hidden")) closeCard(); });
   window.addEventListener("resize", () => { if (!$("bandCard").classList.contains("hidden")) fitText(); });
 
   // ---------- splash ----------

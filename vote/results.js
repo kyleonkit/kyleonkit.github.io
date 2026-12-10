@@ -63,7 +63,7 @@
     ];
     $("rLinks").innerHTML = links.map(([name, desc, url, priv], i) =>
       `<li><div class="lk-txt"><b>${esc(name)}${priv ? ' <span class="lk-priv">band only</span>' : ""}</b><small>${esc(desc)}</small><code>${esc(url.replace(/^https?:\/\//, ""))}</code></div>
-        <div class="lk-btns"><a class="btn small ghost" href="${esc(url)}" target="_blank" rel="noopener">Open</a><button class="btn small" type="button" data-copy="${i}">Copy</button></div></li>`).join("");
+        <div class="lk-btns"><a class="btn small ghost" href="${esc(url)}"${url.startsWith(base) ? "" : ' target="_blank" rel="noopener"'}>Open</a><button class="btn small" type="button" data-copy="${i}">Copy</button></div></li>`).join("");
     $("rLinks").onclick = async (e) => {
       const b = e.target.closest("[data-copy]"); if (!b) return;
       const url = links[+b.dataset.copy][2];
