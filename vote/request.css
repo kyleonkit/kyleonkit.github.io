@@ -26,3 +26,4 @@ body.no-scroll { overflow: hidden; }
 @media (orientation: portrait) {
   .band-inner { width: 100vh; width: 100dvh; height: 100vw; transform-origin: top left; transform: translateX(100vw) rotate(90deg); }
 }
+#qVenue { display: block; font-size: 1.15em; line-height: 1.02; margin: 4px 0; }
