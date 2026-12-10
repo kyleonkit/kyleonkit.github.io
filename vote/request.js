@@ -10,7 +10,7 @@
     bad_device: "Something went wrong — refresh and try again.",
   };
   let followed = false;
-  try { followed = localStorage.getItem("r4c-followed") === "1"; } catch (e) {}
+  try { followed = localStorage.getItem("r4c-followed-req") === "1"; } catch (e) {}
   if (R4C.demo) $("demo").classList.remove("hidden");
 
   // ---------- header: "Are you at <venue> on <date>?" ----------
@@ -44,7 +44,7 @@
     if (!e.target.closest("#igBtn")) return;
     setTimeout(() => {
       followed = true;
-      try { localStorage.setItem("r4c-followed", "1"); } catch (err) {}
+      try { localStorage.setItem("r4c-followed-req", "1"); } catch (err) {}
       renderGate(); $("song").focus();
     }, 400);
   });
