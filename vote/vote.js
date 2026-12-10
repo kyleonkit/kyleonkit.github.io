@@ -78,7 +78,7 @@
       $("sub").classList.add("hidden");
     } else if (notStarted) {
       $("headline").innerHTML = `Voting opens <span class="hl-pink">soon</span>`;
-      $("sub").textContent = `Voting opens at ${fmtClock(s.vote_starts)}. Here's what you'll be picking from:`;
+      $("sub").textContent = `The song list drops at ${fmtClock(s.vote_starts)} — check back then!`;
     } else if (!open) {
       $("headline").innerHTML = `Voting is <span class="hl-pink">closed</span>`;
       $("sub").textContent = showBars ? "Here's how the crowd voted." : "Thanks for voting — results coming from the stage!";
@@ -118,7 +118,9 @@
     let list = songs.slice();
     const max = counts ? Math.max(0, ...list.map((x) => x.votes || 0)) : 0;
     if (ranked) list.sort((a, b) => (b.votes || 0) - (a.votes || 0) || a.position - b.position);
-    if (!list.length) {
+    if (notStarted) {
+      $("songs").innerHTML = "";   // keep the setlist a surprise until voting opens
+    } else if (!list.length) {
       $("songs").innerHTML = `<li class="notice"><strong>Setlist coming soon</strong>Check back in a minute.</li>`;
     } else {
       const canPick = picking && !needFollow && !busy;
