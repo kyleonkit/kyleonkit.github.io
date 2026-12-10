@@ -40,11 +40,38 @@
     try { localStorage.setItem(KEY_STORE, k); } catch (e) {}
     $("login").classList.add("hidden"); $("app").classList.remove("hidden");
     $("openAdmin").href = "admin.html#key=" + encodeURIComponent(k);
+    renderLinks(k);
     await load();
     hideSplash();
     if (!unsub) { unsub = R4C.subscribe(load, { realtime: true, interval: () => 8000 }); setInterval(() => { if (!document.hidden) load(); }, 15000); } // requests are private, so no realtime push for them
   }
   $("loginForm").addEventListener("submit", (e) => { e.preventDefault(); unlock($("keyIn").value.trim()); });
+
+  // ---------- all links ----------
+  function renderLinks(k) {
+    const base = location.origin + location.pathname.replace(/[^/]*$/, "");
+    const kq = "#key=" + encodeURIComponent(k);
+    const links = [
+      ["Voting page", "Audience votes on the last song — QR code / socials", base],
+      ["Big screen", "TV / projector: live results, countdown, QR to vote", base + "?screen"],
+      ["Song request page", "Audience requests a song", base + "request.html"],
+      ["Admin", "Band only — songs, show, times, voters", base + "admin.html" + kq, true],
+      ["Results app", "This app — add to Home Screen", base + "results.html" + kq, true],
+      ["Linktree", "All Run For Covers links", "https://linktr.ee/Runforcovers"],
+      ["Instagram", "@run4covers", "https://www.instagram.com/run4covers/"],
+      ["TV video QR link", "runforcovers.com isn't set up yet", "https://runforcovers.com/song-request"],
+    ];
+    $("rLinks").innerHTML = links.map(([name, desc, url, priv], i) =>
+      `<li><div class="lk-txt"><b>${esc(name)}${priv ? ' <span class="lk-priv">band only</span>' : ""}</b><small>${esc(desc)}</small><code>${esc(url.replace(/^https?:\/\//, ""))}</code></div>
+        <div class="lk-btns"><a class="btn small ghost" href="${esc(url)}" target="_blank" rel="noopener">Open</a><button class="btn small" type="button" data-copy="${i}">Copy</button></div></li>`).join("");
+    $("rLinks").onclick = async (e) => {
+      const b = e.target.closest("[data-copy]"); if (!b) return;
+      const url = links[+b.dataset.copy][2];
+      try { await navigator.clipboard.writeText(url); }
+      catch (x) { const t = document.createElement("textarea"); t.value = url; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+      toast("Copied " + links[+b.dataset.copy][0] + " link");
+    };
+  }
 
   // ---------- data ----------
   async function load() {

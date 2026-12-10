@@ -22,3 +22,12 @@ body.resapp { padding-top: env(safe-area-inset-top); }
 .res-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
 .res-updated { text-align: center; color: var(--muted); font-size: 12px; margin: 0; }
 .res-feed.req .song-req { color: var(--yellow); font-weight: 800; white-space: normal; }
+.res-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.res-links li { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.res-links .lk-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.res-links b { font-weight: 800; font-size: 15px; }
+.res-links small { color: var(--muted); font-size: 12px; }
+.res-links code { color: var(--yellow); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.res-links .lk-priv { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--pink); color: #000; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; vertical-align: 2px; }
+.res-links .lk-btns { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.res-links .btn.small { padding: 7px 12px; font-size: 13px; min-width: 64px; }
