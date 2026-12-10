@@ -139,6 +139,7 @@
       <div class="stat g"><div class="n">${S.unique_devices || 0}</div><div class="l">Phones</div></div>
       <div class="stat"><div class="n">${S.unique_ips || 0}</div><div class="l">Unique IPs</div></div>
       <div class="stat p"><div class="n">${S.named || 0}</div><div class="l">Gave a name</div></div>
+      <div class="stat"><div class="n">${S.changed || 0}</div><div class="l">Changed vote</div></div>
       <div class="stat"><div class="n" style="font-size:18px">${leader && leader.votes ? esc(leader.title) : "–"}</div><div class="l">Leading</div></div>
       <div class="stat"><div class="n" style="font-size:16px">${fmtTime(S.first_vote)}<br>${fmtTime(S.last_vote)}</div><div class="l">First / last vote</div></div>`;
 
@@ -194,7 +195,7 @@
       <tr>
         <td class="nw">${fmtDT(v.created_at)}</td>
         <td>${v.voter_name ? esc(v.voter_name) : `<span class="muted">—</span>`}</td>
-        <td>${esc(v.song_title)}${v.song_artist ? `<small>${esc(v.song_artist)}</small>` : ""}</td>
+        <td>${esc(v.song_title)}${v.song_artist ? `<small>${esc(v.song_artist)}</small>` : ""}${v.change_count ? `<small class="dup" title="Last changed ${fmtDT(v.changed_at)}">changed ×${v.change_count}</small>` : ""}</td>
         <td class="nw">${esc(v.ip || "?")}${ipCount[v.ip] > 1 ? ` <span class="dup" title="${ipCount[v.ip]} votes from this IP (often just shared Wi-Fi)">×${ipCount[v.ip]}</span>` : ""}</td>
         <td class="nw">${esc(shortUA(v.user_agent))}<small>${esc((v.device_id || "").slice(0, 8))}</small></td>
         <td><button class="ib del" data-vote="${v.id}" title="Remove this vote" aria-label="Remove this vote" type="button">✕</button></td>
@@ -297,8 +298,8 @@
   $("csv").onclick = () => {
     const s = data.state.show;
     const q = (x) => `"${String(x ?? "").replace(/"/g, '""')}"`;
-    const lines = [["time", "name", "song", "artist", "ip", "device_id", "device", "user_agent"].join(",")]
-      .concat(data.votes.slice().reverse().map((v) => [v.created_at, v.voter_name, v.song_title, v.song_artist, v.ip, v.device_id, shortUA(v.user_agent), v.user_agent].map(q).join(",")));
+    const lines = [["time", "name", "song", "artist", "times_changed", "last_changed", "ip", "device_id", "device", "user_agent"].join(",")]
+      .concat(data.votes.slice().reverse().map((v) => [v.created_at, v.voter_name, v.song_title, v.song_artist, v.change_count || 0, v.changed_at || "", v.ip, v.device_id, shortUA(v.user_agent), v.user_agent].map(q).join(",")));
     const blob = new Blob([lines.join("\n")], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);

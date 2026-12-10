@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261210102512">
+  <link rel="stylesheet" href="style.css?v=20261210103805">
 </head>
 <body>
   <div id="demo" class="demo-banner hidden">DEMO MODE — votes are only saved in this browser. <button id="newPerson" type="button">Pretend to be someone else</button></div>
@@ -23,7 +23,7 @@
       <header class="brand">
         <img class="wordmark" src="logo-wordmark.png" alt="Run For Covers" width="684" height="378">
         <div class="kicker" id="kicker">Live tonight</div>
-        <h1 class="show-name" id="showName">Run For Covers</h1>
+        <h1 class="venue" id="venue"></h1>
         <div class="show-meta" id="showMeta"></div>
       </header>
 
@@ -31,6 +31,8 @@
       <p class="sub" id="sub">Tap a song, then lock in your vote. One vote per person.</p>
 
       <div class="status-row"><span class="live" id="live"><span class="dot"></span><span id="liveText">Live results</span></span></div>
+
+      <div class="change-row hidden" id="changeRow"><button class="btn ghost" id="changeBtn" type="button">↺ Change my vote</button></div>
 
       <div id="notice"></div>
       <ul class="songs" id="songs" aria-live="polite"><li class="notice">Loading the setlist…</li></ul>
@@ -51,13 +53,14 @@
       <input class="input" id="name" maxlength="60" autocomplete="given-name" placeholder="Your first name (optional)">
       <p class="error" id="err"></p>
       <button class="btn big" id="voteBtn" type="button">Lock in my vote</button>
+      <button class="btn ghost hidden" id="cancelChange" type="button">Keep my original vote</button>
     </div>
   </div>
 
-  <script src="config.js?v=20261210102512"></script>
+  <script src="config.js?v=20261210103805"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <script src="api.js?v=20261210102512"></script>
-  <script src="vote.js?v=20261210102512"></script>
+  <script src="api.js?v=20261210103805"></script>
+  <script src="vote.js?v=20261210103805"></script>
 </body>
 </html>

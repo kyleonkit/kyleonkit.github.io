@@ -40,6 +40,11 @@ button { font: inherit; color: inherit; }
 .kicker { font-family: var(--display); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--green); }
 .show-name { font-family: var(--display); font-size: clamp(26px, 7vw, 40px); line-height: 1; margin: 0; text-transform: uppercase; }
 .show-meta { color: var(--muted); font-size: 15px; }
+.venue { font-family: var(--display); font-size: clamp(30px, 8.5vw, 48px); line-height: 1; margin: 2px 0 0; text-transform: uppercase; color: var(--text); overflow-wrap: anywhere; }
+.venue:empty { display: none; }
+.brand .show-meta { font-size: 17px; font-weight: 700; color: var(--muted); }
+.change-row { display: flex; justify-content: center; margin: -4px 0 16px; }
+body.screen .venue { font-size: 5vh; }
 .headline { margin: 26px 0 6px; font-family: var(--display); font-size: clamp(30px, 9vw, 50px); line-height: .95; text-transform: uppercase; color: var(--yellow); text-align: center; }
 .headline .hl-pink { color: var(--pink); }
 .sub { text-align: center; color: var(--muted); margin: 0 0 20px; font-size: 15px; }

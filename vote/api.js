@@ -59,6 +59,7 @@
     return {
       publicState: () => rpc("get_public_state", { p_device: deviceId() }),
       vote: (songId, name) => rpc("cast_vote", { p_song_id: songId, p_device: deviceId(), p_name: name || "" }),
+      changeVote: (songId) => rpc("change_vote", { p_song_id: songId, p_device: deviceId() }),
       subscribe,
       admin: {
         check: (k) => rpc("admin_check", { p_key: k }),
@@ -155,6 +156,16 @@
           user_agent: navigator.userAgent, created_at: new Date().toISOString() });
         save(d); return { ok: true, song_id: songId };
       }),
+      changeVote: wrap((songId) => {
+        const d = load(); const sid = d.current; const s = d.shows.find((x) => x.id === sid);
+        if (!s) return { ok: false, error: "no_show" };
+        if (!s.voting_open) return { ok: false, error: "closed" };
+        if (!d.songs.some((x) => x.id === songId && x.show_id === sid)) return { ok: false, error: "bad_song" };
+        const v = d.votes.find((x) => x.show_id === sid && x.device_id === deviceId());
+        if (!v) return { ok: false, error: "no_vote" };
+        if (v.song_id !== songId) { v.song_id = songId; v.changed_at = new Date().toISOString(); v.change_count = (v.change_count || 0) + 1; save(d); }
+        return { ok: true, song_id: songId };
+      }),
       subscribe(onChange) {
         listeners.add(onChange);
         return () => listeners.delete(onChange);
@@ -177,6 +188,7 @@
             stats: { total: vs.length, unique_ips: new Set(vs.map((v) => v.ip)).size,
               unique_devices: new Set(vs.map((v) => v.device_id)).size,
               named: vs.filter((v) => v.voter_name).length,
+              changed: vs.filter((v) => v.change_count > 0).length,
               first_vote: times[0] || null, last_vote: times[times.length - 1] || null },
           };
         }),
