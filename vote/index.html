@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pick Our Last Song · Run For Covers</title>
+  <meta name="description" content="Vote for the last song Run For Covers plays tonight — results update live.">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="Pick Run For Covers' last song!">
+  <meta property="og:description" content="One vote per person. Watch the results live.">
+  <meta property="og:image" content="https://kyleonkit.github.io/vote/logo.png">
+  <link rel="icon" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261210101933">
+</head>
+<body>
+  <div id="demo" class="demo-banner hidden">DEMO MODE — votes are only saved in this browser. <button id="newPerson" type="button">Pretend to be someone else</button></div>
+
+  <main class="wrap">
+    <section>
+      <header class="brand">
+        <img src="logo.png" alt="Run For Covers" width="132" height="132">
+        <div class="kicker" id="kicker">Live tonight</div>
+        <h1 class="show-name" id="showName">Run For Covers</h1>
+        <div class="show-meta" id="showMeta"></div>
+      </header>
+
+      <h2 class="headline" id="headline">You pick <span class="hl-pink">our last song</span></h2>
+      <p class="sub" id="sub">Tap a song, then lock in your vote. One vote per person.</p>
+
+      <div class="status-row"><span class="live" id="live"><span class="dot"></span><span id="liveText">Live results</span></span></div>
+
+      <div id="notice"></div>
+      <ul class="songs" id="songs" aria-live="polite"><li class="notice">Loading the setlist…</li></ul>
+
+      <p class="foot">Run For Covers · <a href="https://www.instagram.com/run4covers" target="_blank" rel="noopener">@run4covers</a></p>
+    </section>
+
+    <aside class="qr-side hidden" id="qrSide">
+      <div class="qr-box" id="qr"></div>
+      <div class="scan">Scan to vote</div>
+      <div class="url" id="qrUrl"></div>
+      <div class="total" id="bigTotal">0<small>votes</small></div>
+    </aside>
+  </main>
+
+  <div class="votebar hidden" id="votebar">
+    <div class="inner">
+      <input class="input" id="name" maxlength="60" autocomplete="given-name" placeholder="Your first name (optional)">
+      <p class="error" id="err"></p>
+      <button class="btn big" id="voteBtn" type="button">Lock in my vote</button>
+    </div>
+  </div>
+
+  <script src="config.js?v=20261210101933"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="api.js?v=20261210101933"></script>
+  <script src="vote.js?v=20261210101933"></script>
+</body>
+</html>

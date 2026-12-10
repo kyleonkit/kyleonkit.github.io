@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Vote Admin · Run For Covers</title>
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261210101933">
+  <link rel="stylesheet" href="admin.css?v=20261210101933">
+</head>
+<body>
+  <div id="demo" class="demo-banner hidden">DEMO MODE — data lives only in this browser. Admin key is <b>demo</b>.</div>
+
+  <!-- login -->
+  <main class="wrap" id="login">
+    <header class="brand">
+      <img src="logo.png" alt="Run For Covers" width="110" height="110">
+      <div class="kicker">Band only</div>
+      <h1 class="show-name">Vote Admin</h1>
+    </header>
+    <form class="card" id="loginForm" style="margin-top:24px">
+      <label class="lbl" for="keyIn">Admin key</label>
+      <input class="input" id="keyIn" type="password" autocomplete="current-password" placeholder="Paste the band's admin key">
+      <p class="error" id="loginErr"></p>
+      <button class="btn big" type="submit">Unlock</button>
+      <p class="hint">Tip: open the admin link the band shared (it ends in <code>#key=…</code>) and you'll be signed in automatically.</p>
+    </form>
+  </main>
+
+  <!-- dashboard -->
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <img src="logo.png" alt="" width="40" height="40">
+      <div class="tb-title">
+        <div class="kicker">Vote admin</div>
+        <select class="input select" id="showPick" aria-label="Show"></select>
+      </div>
+      <button class="btn ghost small" id="logout" type="button">Lock</button>
+    </header>
+    <nav class="tabs" id="tabs">
+      <a href="#show">Show</a><a href="#songs-sec">Songs</a><a href="#results">Results</a><a href="#voters">Voters</a><a href="#share">Share</a>
+    </nav>
+
+    <main class="admin">
+      <div id="liveBanner"></div>
+
+      <!-- SHOW -->
+      <section class="card" id="show">
+        <div class="card-h"><h2>Show</h2><span class="pill" id="livePill"></span></div>
+        <div class="grid2">
+          <div><label class="lbl" for="fName">Show name</label><input class="input" id="fName" maxlength="80" placeholder="e.g. Friday Night at The Goat"></div>
+          <div><label class="lbl" for="fDate">Date</label><input class="input" id="fDate" type="date"></div>
+        </div>
+        <label class="lbl" for="fVenue">Venue / city</label>
+        <input class="input" id="fVenue" maxlength="80" placeholder="e.g. Lansdowne Pub · Boston, MA">
+
+        <div class="toggles">
+          <label class="tog"><input type="checkbox" id="fOpen"><span class="sw"></span><span><b>Voting open</b><small>Turn off to stop votes (results stay up).</small></span></label>
+          <label class="tog"><input type="checkbox" id="fReq"><span class="sw"></span><span><b>Require a name</b><small>Voters must type a first name.</small></span></label>
+          <label class="tog"><input type="checkbox" id="fIp"><span class="sw"></span><span><b>One vote per IP address</b><small class="warn">Careful: everyone on the venue Wi-Fi shares ONE IP, and phone carriers often share IPs too — this can block real fans. One vote per phone is always on.</small></span></label>
+        </div>
+        <label class="lbl" for="fResults">Who sees results?</label>
+        <select class="input select" id="fResults">
+          <option value="after_vote">Voters see live results after they vote</option>
+          <option value="always">Everyone sees live results, even before voting</option>
+          <option value="hidden">Hidden — band reveals the winner from stage</option>
+        </select>
+        <div class="row">
+          <button class="btn" id="saveShow" type="button">Save show</button>
+          <span class="saved" id="savedMsg"></span>
+        </div>
+        <div class="row split">
+          <button class="btn green" id="makeLive" type="button">Make this the live show</button>
+          <button class="btn pink" id="newShowBtn" type="button">+ Start a new show</button>
+          <button class="btn danger" id="delShow" type="button">Delete this show</button>
+        </div>
+      </section>
+
+      <!-- SONGS -->
+      <section class="card" id="songs-sec">
+        <div class="card-h"><h2>Songs</h2><span class="muted" id="songCount"></span></div>
+        <ul class="alist" id="songList"></ul>
+        <form class="addsong" id="addForm">
+          <input class="input" id="aTitle" maxlength="120" placeholder="Song title" required>
+          <input class="input" id="aArtist" maxlength="120" placeholder="Artist (optional)">
+          <button class="btn" type="submit">Add</button>
+        </form>
+        <details class="bulk">
+          <summary>Paste a whole list</summary>
+          <textarea class="input" id="bulk" rows="6" placeholder="One per line:  Song Title - Artist&#10;Mr. Brightside - The Killers&#10;Wagon Wheel - Darius Rucker"></textarea>
+          <button class="btn" id="bulkAdd" type="button">Add all</button>
+        </details>
+      </section>
+
+      <!-- RESULTS -->
+      <section class="card" id="results">
+        <div class="card-h"><h2>Results</h2><span class="live"><span class="dot"></span>Live</span></div>
+        <div class="stats" id="stats"></div>
+        <ul class="songs" id="resultBars"></ul>
+        <h3 class="sub-h">Votes over time</h3>
+        <div class="timeline" id="timeline"></div>
+      </section>
+
+      <!-- VOTERS -->
+      <section class="card" id="voters">
+        <div class="card-h"><h2>Who voted</h2>
+          <div class="row tight"><button class="btn ghost small" id="csv" type="button">Download CSV</button></div>
+        </div>
+        <input class="input" id="vSearch" placeholder="Search name, song, IP…" style="margin-bottom:10px">
+        <div class="tablewrap"><table class="vt"><thead><tr><th>Time</th><th>Name</th><th>Voted for</th><th>IP</th><th>Device</th><th></th></tr></thead><tbody id="voteRows"></tbody></table></div>
+        <div class="row"><button class="btn danger" id="resetVotes" type="button">Reset all votes for this show</button></div>
+      </section>
+
+      <!-- SHARE -->
+      <section class="card" id="share">
+        <div class="card-h"><h2>Share</h2></div>
+        <div class="share">
+          <div class="qr-box" id="qr"></div>
+          <div class="share-links">
+            <label class="lbl">Audience link (put this on the QR / screen)</label>
+            <div class="copyrow"><input class="input" id="pubUrl" readonly><button class="btn small" data-copy="pubUrl" type="button">Copy</button></div>
+            <div class="row tight">
+              <a class="btn ghost small" id="openPub" target="_blank" rel="noopener">Open vote page</a>
+              <a class="btn ghost small" id="openScreen" target="_blank" rel="noopener">Big-screen mode (TV / projector)</a>
+              <button class="btn ghost small" id="dlQr" type="button">Download QR</button>
+            </div>
+            <label class="lbl" style="margin-top:18px">Band-only admin link — don't post this</label>
+            <div class="copyrow"><input class="input" id="adminUrl" readonly type="password"><button class="btn small" data-copy="adminUrl" type="button">Copy</button></div>
+          </div>
+        </div>
+        <details class="bulk">
+          <summary>Change the admin key</summary>
+          <p class="hint">Everyone's old admin link stops working. Share the new link with the band.</p>
+          <input class="input" id="newKey" type="text" minlength="8" placeholder="New key (8+ characters)">
+          <button class="btn" id="changeKey" type="button">Change key</button>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <!-- new show dialog -->
+  <dialog id="newShowDlg" class="dlg">
+    <form method="dialog" id="newShowForm">
+      <h2>Start a new show</h2>
+      <p class="hint">The new show becomes the live vote right away. Past shows and their votes are kept.</p>
+      <label class="lbl" for="nName">Show name</label><input class="input" id="nName" maxlength="80" required>
+      <label class="lbl" for="nVenue">Venue / city</label><input class="input" id="nVenue" maxlength="80">
+      <label class="lbl" for="nDate">Date</label><input class="input" id="nDate" type="date">
+      <label class="tog"><input type="checkbox" id="nCopy" checked><span class="sw"></span><span><b>Copy the current song list</b><small>Start with the same songs (no votes).</small></span></label>
+      <div class="row split">
+        <button class="btn ghost" value="cancel" formnovalidate type="submit">Cancel</button>
+        <button class="btn pink" id="nGo" value="go" type="submit">Create &amp; go live</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="config.js?v=20261210101933"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="api.js?v=20261210101933"></script>
+  <script src="admin.js?v=20261210101933"></script>
+</body>
+</html>

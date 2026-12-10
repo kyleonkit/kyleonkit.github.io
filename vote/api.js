@@ -1,0 +1,246 @@
+// Run For Covers vote — data layer.
+// Real mode: Supabase (Postgres functions in supabase/schema.sql + realtime).
+// Demo mode: the same rules, stored in localStorage, synced across tabs.
+(function () {
+  const cfg = window.R4C_CONFIG || {};
+  const DEMO = !cfg.supabaseUrl || !cfg.supabaseAnonKey;
+
+  // ---------- per-device id (one vote per phone) ----------
+  const DEV_KEY = "r4c-device";
+  function readCookie(n) {
+    const m = document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)"));
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  function newId() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    return "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+  }
+  function deviceId() {
+    let id = null;
+    try { id = localStorage.getItem(DEV_KEY); } catch (e) {}
+    if (!id) id = readCookie(DEV_KEY);
+    if (!id) id = newId();
+    try { localStorage.setItem(DEV_KEY, id); } catch (e) {}
+    document.cookie = DEV_KEY + "=" + encodeURIComponent(id) + "; max-age=31536000; path=/; SameSite=Lax";
+    return id;
+  }
+  function resetDevice() { // demo helper: "be a different person"
+    try { localStorage.removeItem(DEV_KEY); } catch (e) {}
+    document.cookie = DEV_KEY + "=; max-age=0; path=/";
+    return deviceId();
+  }
+
+  // ---------- Supabase backend ----------
+  function supabaseBackend() {
+    const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+      auth: { persistSession: false },
+    });
+    async function rpc(fn, args) {
+      const { data, error } = await sb.rpc(fn, args || {});
+      if (error) {
+        const e = new Error(/bad_admin_key/.test(error.message) ? "bad_admin_key" : error.message);
+        throw e;
+      }
+      return data;
+    }
+    function subscribe(onChange) {
+      let t = null;
+      const fire = () => { clearTimeout(t); t = setTimeout(onChange, 250); };
+      const ch = sb.channel("r4c-" + Math.random().toString(36).slice(2));
+      ["tallies", "songs", "shows", "app_state"].forEach((table) =>
+        ch.on("postgres_changes", { event: "*", schema: "public", table }, fire));
+      ch.subscribe();
+      // safety net if a websocket drops (phones sleeping, venue Wi-Fi…)
+      const poll = setInterval(fire, 15000);
+      const vis = () => { if (!document.hidden) fire(); };
+      document.addEventListener("visibilitychange", vis);
+      return () => { clearInterval(poll); document.removeEventListener("visibilitychange", vis); sb.removeChannel(ch); };
+    }
+    return {
+      publicState: () => rpc("get_public_state", { p_device: deviceId() }),
+      vote: (songId, name) => rpc("cast_vote", { p_song_id: songId, p_device: deviceId(), p_name: name || "" }),
+      subscribe,
+      admin: {
+        check: (k) => rpc("admin_check", { p_key: k }),
+        dashboard: (k, showId) => rpc("admin_dashboard", { p_key: k, p_show_id: showId || null }),
+        saveShow: (k, s) => rpc("admin_save_show", {
+          p_key: k, p_show_id: s.id, p_name: s.name, p_venue: s.venue, p_show_date: s.show_date || null,
+          p_voting_open: s.voting_open, p_one_per_ip: s.one_per_ip, p_require_name: s.require_name,
+          p_show_results: s.show_results,
+        }),
+        newShow: (k, s) => rpc("admin_new_show", {
+          p_key: k, p_name: s.name, p_venue: s.venue, p_show_date: s.show_date || null, p_copy_songs: !!s.copy_songs,
+        }),
+        setCurrent: (k, id) => rpc("admin_set_current_show", { p_key: k, p_show_id: id }),
+        deleteShow: (k, id) => rpc("admin_delete_show", { p_key: k, p_show_id: id }),
+        addSong: (k, showId, title, artist) => rpc("admin_add_song", { p_key: k, p_show_id: showId, p_title: title, p_artist: artist }),
+        updateSong: (k, id, title, artist) => rpc("admin_update_song", { p_key: k, p_song_id: id, p_title: title, p_artist: artist }),
+        deleteSong: (k, id) => rpc("admin_delete_song", { p_key: k, p_song_id: id }),
+        reorder: (k, ids) => rpc("admin_reorder_songs", { p_key: k, p_ids: ids }),
+        deleteVote: (k, id) => rpc("admin_delete_vote", { p_key: k, p_vote_id: id }),
+        resetVotes: (k, showId) => rpc("admin_reset_votes", { p_key: k, p_show_id: showId }),
+        changeKey: (k, nk) => rpc("admin_change_key", { p_key: k, p_new_key: nk }),
+      },
+    };
+  }
+
+  // ---------- Demo backend (same rules, localStorage) ----------
+  function demoBackend() {
+    const DB_KEY = "r4c-demo-db";
+    const DEMO_ADMIN_KEY = "demo";
+    const chan = "BroadcastChannel" in window ? new BroadcastChannel("r4c-demo") : null;
+    const listeners = new Set();
+    const notify = () => listeners.forEach((f) => setTimeout(f, 0));
+    if (chan) chan.onmessage = notify;
+    window.addEventListener("storage", (e) => { if (e.key === DB_KEY) notify(); });
+
+    function seed() {
+      const today = new Date().toISOString().slice(0, 10);
+      const songs = [
+        ["Mr. Brightside", "The Killers"], ["Don't Stop Believin'", "Journey"],
+        ["Shut Up and Dance", "Walk the Moon"], ["Livin' on a Prayer", "Bon Jovi"],
+        ["Wagon Wheel", "Darius Rucker"], ["September", "Earth, Wind & Fire"],
+      ].map(([title, artist], i) => ({ id: i + 1, show_id: 1, title, artist, position: i + 1 }));
+      return {
+        seq: 100, current: 1, key: DEMO_ADMIN_KEY,
+        shows: [{ id: 1, name: "Run For Covers Live", venue: "Lansdowne Pub · Boston, MA", show_date: today,
+          voting_open: true, one_per_ip: false, require_name: false, show_results: "after_vote",
+          created_at: new Date().toISOString() }],
+        songs, votes: [],
+      };
+    }
+    function load() {
+      try { const d = JSON.parse(localStorage.getItem(DB_KEY)); if (d && d.shows) return d; } catch (e) {}
+      const d = seed(); save(d, true); return d;
+    }
+    function save(d, quiet) {
+      try { localStorage.setItem(DB_KEY, JSON.stringify(d)); } catch (e) {}
+      if (!quiet) { if (chan) chan.postMessage(1); notify(); }
+    }
+    const DEMO_IP = "127.0.0.1";
+    const showJson = (d, sid, counts) => {
+      const show = d.shows.find((s) => s.id === sid) || null;
+      const songs = d.songs.filter((s) => s.show_id === sid)
+        .sort((a, b) => a.position - b.position || a.id - b.id)
+        .map((s) => ({ ...s, votes: counts ? d.votes.filter((v) => v.song_id === s.id).length : null }));
+      return { show, songs, total: counts ? d.votes.filter((v) => v.show_id === sid).length : null };
+    };
+    const ok = (x) => Promise.resolve(Object.assign({ ok: true }, x));
+    const auth = (d, k) => { if (k !== d.key) throw new Error("bad_admin_key"); };
+    const wrap = (fn) => (...a) => { try { return Promise.resolve(fn(...a)); } catch (e) { return Promise.reject(e); } };
+
+    return {
+      publicState: wrap(() => {
+        const d = load(); const sid = d.current;
+        const s = d.shows.find((x) => x.id === sid);
+        if (!s) return { show: null, songs: [] };
+        const mine = d.votes.find((v) => v.show_id === sid && v.device_id === deviceId());
+        return Object.assign(showJson(d, sid, s.show_results !== "hidden"), { my_vote: mine ? mine.song_id : null });
+      }),
+      vote: wrap((songId, name) => {
+        const d = load(); const sid = d.current; const s = d.shows.find((x) => x.id === sid);
+        if (!s) return { ok: false, error: "no_show" };
+        if (!s.voting_open) return { ok: false, error: "closed" };
+        if (!d.songs.some((x) => x.id === songId && x.show_id === sid)) return { ok: false, error: "bad_song" };
+        const nm = (name || "").trim().slice(0, 60);
+        if (s.require_name && !nm) return { ok: false, error: "name_required" };
+        const dev = deviceId();
+        let ex = d.votes.find((v) => v.show_id === sid && v.device_id === dev);
+        if (ex) return { ok: false, error: "already_voted", song_id: ex.song_id };
+        if (s.one_per_ip) {
+          ex = d.votes.find((v) => v.show_id === sid && v.ip === DEMO_IP);
+          if (ex) return { ok: false, error: "ip_already_voted", song_id: ex.song_id };
+        }
+        d.votes.push({ id: ++d.seq, show_id: sid, song_id: songId, device_id: dev, voter_name: nm, ip: DEMO_IP,
+          user_agent: navigator.userAgent, created_at: new Date().toISOString() });
+        save(d); return { ok: true, song_id: songId };
+      }),
+      subscribe(onChange) {
+        listeners.add(onChange);
+        return () => listeners.delete(onChange);
+      },
+      admin: {
+        check: wrap((k) => { auth(load(), k); return true; }),
+        dashboard: wrap((k, showId) => {
+          const d = load(); auth(d, k);
+          const sid = showId || d.current;
+          const vs = d.votes.filter((v) => v.show_id === sid);
+          const songById = Object.fromEntries(d.songs.map((s) => [s.id, s]));
+          const times = vs.map((v) => v.created_at).sort();
+          return {
+            current_show_id: d.current, viewing_show_id: sid,
+            state: showJson(d, sid, true),
+            shows: d.shows.map((s) => ({ ...s, vote_count: d.votes.filter((v) => v.show_id === s.id).length }))
+              .sort((a, b) => (b.show_date || "").localeCompare(a.show_date || "") || b.id - a.id),
+            votes: vs.map((v) => ({ ...v, song_title: (songById[v.song_id] || {}).title, song_artist: (songById[v.song_id] || {}).artist }))
+              .sort((a, b) => b.created_at.localeCompare(a.created_at)),
+            stats: { total: vs.length, unique_ips: new Set(vs.map((v) => v.ip)).size,
+              unique_devices: new Set(vs.map((v) => v.device_id)).size,
+              named: vs.filter((v) => v.voter_name).length,
+              first_vote: times[0] || null, last_vote: times[times.length - 1] || null },
+          };
+        }),
+        saveShow: wrap((k, s) => {
+          const d = load(); auth(d, k); const sh = d.shows.find((x) => x.id === s.id);
+          Object.assign(sh, { name: (s.name || "").trim() || sh.name, venue: (s.venue || "").trim(), show_date: s.show_date || null,
+            voting_open: !!s.voting_open, one_per_ip: !!s.one_per_ip, require_name: !!s.require_name, show_results: s.show_results });
+          save(d); return { ok: true };
+        }),
+        newShow: wrap((k, s) => {
+          const d = load(); auth(d, k); const old = d.shows.find((x) => x.id === d.current) || {};
+          const id = ++d.seq;
+          d.shows.push({ id, name: (s.name || "").trim() || "Run For Covers Live", venue: (s.venue || "").trim(),
+            show_date: s.show_date || null, voting_open: true, one_per_ip: !!old.one_per_ip,
+            require_name: !!old.require_name, show_results: old.show_results || "after_vote", created_at: new Date().toISOString() });
+          if (s.copy_songs) d.songs.filter((x) => x.show_id === d.current).forEach((x) =>
+            d.songs.push({ ...x, id: ++d.seq, show_id: id }));
+          d.current = id; save(d); return { ok: true, show_id: id };
+        }),
+        setCurrent: wrap((k, id) => { const d = load(); auth(d, k); d.current = id; save(d); return { ok: true }; }),
+        deleteShow: wrap((k, id) => {
+          const d = load(); auth(d, k);
+          if (id === d.current) return { ok: false, error: "cannot_delete_live_show" };
+          d.shows = d.shows.filter((s) => s.id !== id); d.songs = d.songs.filter((s) => s.show_id !== id);
+          d.votes = d.votes.filter((v) => v.show_id !== id); save(d); return { ok: true };
+        }),
+        addSong: wrap((k, showId, title, artist) => {
+          const d = load(); auth(d, k);
+          if (!(title || "").trim()) return { ok: false, error: "title_required" };
+          const pos = Math.max(0, ...d.songs.filter((s) => s.show_id === showId).map((s) => s.position)) + 1;
+          const id = ++d.seq;
+          d.songs.push({ id, show_id: showId, title: title.trim().slice(0, 120), artist: (artist || "").trim().slice(0, 120), position: pos });
+          save(d); return { ok: true, id };
+        }),
+        updateSong: wrap((k, id, title, artist) => {
+          const d = load(); auth(d, k);
+          if (!(title || "").trim()) return { ok: false, error: "title_required" };
+          Object.assign(d.songs.find((s) => s.id === id), { title: title.trim(), artist: (artist || "").trim() });
+          save(d); return { ok: true };
+        }),
+        deleteSong: wrap((k, id) => {
+          const d = load(); auth(d, k);
+          d.songs = d.songs.filter((s) => s.id !== id); d.votes = d.votes.filter((v) => v.song_id !== id);
+          save(d); return { ok: true };
+        }),
+        reorder: wrap((k, ids) => {
+          const d = load(); auth(d, k);
+          ids.forEach((id, i) => { const s = d.songs.find((x) => x.id === id); if (s) s.position = i + 1; });
+          save(d); return { ok: true };
+        }),
+        deleteVote: wrap((k, id) => { const d = load(); auth(d, k); d.votes = d.votes.filter((v) => v.id !== id); save(d); return { ok: true }; }),
+        resetVotes: wrap((k, sid) => {
+          const d = load(); auth(d, k); const n = d.votes.filter((v) => v.show_id === sid).length;
+          d.votes = d.votes.filter((v) => v.show_id !== sid); save(d); return { ok: true, deleted: n };
+        }),
+        changeKey: wrap((k, nk) => {
+          const d = load(); auth(d, k);
+          if (!nk || nk.length < 8) throw new Error("Admin key must be at least 8 characters");
+          d.key = nk; save(d); return { ok: true };
+        }),
+      },
+    };
+  }
+
+  const backend = DEMO ? demoBackend() : supabaseBackend();
+  window.R4C = Object.assign({ demo: DEMO, deviceId, resetDevice }, backend);
+})();
