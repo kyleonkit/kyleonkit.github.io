@@ -53,7 +53,6 @@
     if (!s) {
       $("venue").textContent = "";
       $("songs").innerHTML = `<li class="notice"><strong>Stay tuned</strong>No vote is running right now.</li>`;
-      $("votebar").classList.add("hidden");
       return;
     }
     document.title = `Pick Our Last Song · ${s.name}`;
@@ -80,14 +79,15 @@
       $("sub").textContent = showBars ? "Here's how the crowd voted." : "Thanks for voting — results coming from the stage!";
     } else if (changing) {
       $("headline").innerHTML = `Change <span class="hl-pink">your vote</span>`;
-      $("sub").textContent = "Tap a different song, then confirm the switch.";
+      $("sub").textContent = "Tap a different song to switch your vote.";
     } else if (voted) {
       $("headline").innerHTML = `Vote <span class="hl-pink">locked in!</span>`;
       $("sub").textContent = showBars ? "Watch the results change as more people vote." : "Results will be revealed from the stage.";
     } else {
       $("headline").innerHTML = `You pick <span class="hl-pink">our last song</span>`;
       $("sub").textContent = needFollow ? "Follow us on Instagram to unlock voting, then pick a song."
-        : "Tap a song, then lock in your vote. One vote per person.";
+        : s.require_name ? "Type your first name, then tap a song to vote. One vote per person."
+        : "Tap a song to vote — one tap, one vote per person.";
     }
     // follow gate
     $("followGate").innerHTML = needFollow
@@ -116,34 +116,28 @@
     if (!list.length) {
       $("songs").innerHTML = `<li class="notice"><strong>Setlist coming soon</strong>Check back in a minute.</li>`;
     } else {
-      const canPick = picking && !needFollow;
+      const canPick = picking && !needFollow && !busy;
       $("songs").classList.toggle("locked", needFollow);
       $("songs").innerHTML = list.map((x, i) => {
         const pct = showBars && state.total ? Math.round((x.votes / state.total) * 100) : 0;
         const leader = showBars && max > 0 && x.votes === max;
         const mine = !SCREEN && state.my_vote === x.id;
-        const cls = ["song", leader && "leader", mine && "mine", selected === x.id && canPick && "selected"].filter(Boolean).join(" ");
+        const sending = busy && selected === x.id;
+        const cls = ["song", leader && "leader", mine && "mine", sending && "selected sending"].filter(Boolean).join(" ");
         return `<li><button class="${cls}" data-id="${x.id}" style="--pct:${showBars ? pct : 0}%" ${canPick ? "" : "disabled"} type="button">
           <span class="fill"></span>
           <span class="num">${ranked ? i + 1 : "♪"}</span>
           <span class="txt"><span class="title">${esc(x.title)}</span>${x.artist ? `<span class="artist">${esc(x.artist)}</span>` : ""}${mine ? `<span class="tag">Your pick</span>` : ""}</span>
-          ${showBars ? `<span class="count">${pct}%<small>${x.votes} vote${x.votes === 1 ? "" : "s"}</small></span>` : ""}
+          ${sending ? `<span class="count"><small>Sending…</small></span>` : showBars ? `<span class="count">${pct}%<small>${x.votes} vote${x.votes === 1 ? "" : "s"}</small></span>` : ""}
         </button></li>`;
       }).join("");
     }
 
-    // vote bar
-    $("changeRow").classList.toggle("hidden", !(open && hasVote && !changing && !SCREEN));
-    const showBar = picking && selected != null && songs.some((x) => x.id === selected);
-    $("votebar").classList.toggle("hidden", !showBar);
-    $("name").classList.toggle("hidden", changing);
-    $("cancelChange").classList.toggle("hidden", !changing);
-    $("name").placeholder = s.require_name ? "Your first name (required)" : "Your first name (optional)";
-    const pick = songs.find((x) => x.id === selected);
-    $("voteBtn").textContent = busy ? "Sending…" : !pick ? "Lock in my vote"
-      : changing ? (selected === state.my_vote ? "Pick a different song" : `Switch to: ${pick.title}`) : `Vote: ${pick.title}`;
-    $("voteBtn").disabled = busy || (changing ? selected === state.my_vote : (s.require_name && !$("name").value.trim()));
-    $("err").textContent = lastError;
+    // name field (above the list) + change-vote toggle
+    $("nameRow").classList.toggle("hidden", !(picking && !changing && !needFollow));
+    $("name").placeholder = s.require_name ? "Your first name (required to vote)" : "Your first name (optional)";
+    $("changeRow").classList.toggle("hidden", !(open && hasVote && !SCREEN));
+    $("changeBtn").textContent = changing ? "✕ Keep my original vote" : "↺ Change my vote";
   }
 
   // ---------- celebration after a vote ----------
@@ -186,14 +180,45 @@
     }
   }
 
-  $("songs").addEventListener("click", (e) => {
+  // One tap on a song = vote (or switch, in change mode). No confirm step.
+  $("songs").addEventListener("click", async (e) => {
     const b = e.target.closest("button.song");
-    if (!b || b.disabled) return;
-    selected = Number(b.dataset.id);
+    if (!b || b.disabled || busy) return;
+    const id = Number(b.dataset.id);
+    const target = (state.songs.find((x) => x.id === id) || {}).title;
     lastError = "";
-    render();
+    if (changing) {
+      if (id === state.my_vote) { changing = false; render(); return; }
+      selected = id; busy = true; render();
+      try {
+        const r = await R4C.changeVote(id);
+        if (r.ok) { changing = false; celebrate(target, false); window.scrollTo({ top: 0, behavior: "smooth" }); }
+        else lastError = ERR[r.error] || "Couldn't change your vote — try again.";
+      } catch (err) { console.error(err); lastError = "Couldn't change your vote — check your signal and try again."; }
+      busy = false; selected = null;
+      return void (await refresh());
+    }
+    const name = $("name").value.trim();
+    if (state.show.require_name && !name) {
+      lastError = ERR.name_required; render();
+      $("name").focus(); $("name").scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
+    try { localStorage.setItem("r4c-name", name); } catch (err) {}
+    selected = id; busy = true; render();
+    try {
+      const r = await R4C.vote(id, name, followed);
+      if (r.ok) { celebrate(target, true); window.scrollTo({ top: 0, behavior: "smooth" }); }
+      else lastError = ERR[r.error] || "Something went wrong — try again.";
+      if (r.error === "ip_already_voted") blocked = true;
+    } catch (err) {
+      console.error(err);
+      lastError = "Couldn't send your vote — check your signal and try again.";
+    }
+    busy = false; selected = null;
+    await refresh();
   });
-  $("name").addEventListener("input", render);
+  $("name").addEventListener("input", () => { if (lastError === ERR.name_required) { lastError = ""; render(); } });
   $("followGate").addEventListener("click", (e) => {
     if (!e.target.closest("#igBtn")) return;
     // the link opens Instagram in a new tab / the app; unlock voting here
@@ -204,36 +229,8 @@
     }, 400);
   });
   $("changeBtn").addEventListener("click", () => {
-    changing = true; selected = state.my_vote; lastError = ""; render();
-    window.scrollTo({ top: $("headline").offsetTop - 10, behavior: "smooth" });
-  });
-  $("cancelChange").addEventListener("click", () => { changing = false; selected = null; lastError = ""; render(); });
-  $("voteBtn").addEventListener("click", async () => {
-    if (busy || selected == null) return;
-    busy = true; lastError = ""; render();
-    try {
-      if (changing) {
-        const target = (state.songs.find((x) => x.id === selected) || {}).title;
-        const r = await R4C.changeVote(selected);
-        if (r.ok) { changing = false; selected = null; celebrate(target, false); }
-        else lastError = ERR[r.error] || "Couldn't change your vote — try again.";
-        busy = false;
-        return void (await refresh());
-      }
-      const name = $("name").value.trim();
-      try { localStorage.setItem("r4c-name", name); } catch (e) {}
-      const target = (state.songs.find((x) => x.id === selected) || {}).title;
-      const r = await R4C.vote(selected, name, followed);
-      if (r.ok) { celebrate(target, true); window.scrollTo({ top: 0, behavior: "smooth" }); }
-      if (!r.ok) lastError = ERR[r.error] || "Something went wrong — try again.";
-      if (r.ok || r.error === "already_voted" || r.error === "ip_already_voted") selected = null;
-      if (r.error === "ip_already_voted") blocked = true;
-    } catch (e) {
-      console.error(e);
-      lastError = "Couldn't send your vote — check your signal and try again.";
-    }
-    busy = false;
-    await refresh();
+    changing = !changing; lastError = ""; render();
+    if (changing) window.scrollTo({ top: $("headline").offsetTop - 10, behavior: "smooth" });
   });
   try { $("name").value = localStorage.getItem("r4c-name") || ""; } catch (e) {}
 
