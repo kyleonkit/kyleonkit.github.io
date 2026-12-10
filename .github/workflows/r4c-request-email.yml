@@ -1,0 +1,19 @@
+name: R4C song-request emails
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # GitHub runs this roughly every 5 min (can lag a few minutes)
+  workflow_dispatch:
+concurrency: { group: r4c-request-email, cancel-in-progress: false }
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/scripts }
+      - run: python .github/scripts/r4c_request_email.py
+        env:
+          R4C_ADMIN_KEY: ${{ secrets.R4C_ADMIN_KEY }}
+          R4C_SMTP_USER: ${{ secrets.R4C_SMTP_USER }}
+          R4C_SMTP_PASS: ${{ secrets.R4C_SMTP_PASS }}
+          R4C_EMAIL_TO:  ${{ secrets.R4C_EMAIL_TO }}
