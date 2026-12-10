@@ -167,6 +167,7 @@
     $("openPub").href = base;
     $("openScreen").href = base + "?screen";
     $("adminUrl").value = base + "admin.html#key=" + encodeURIComponent(key);
+    $("openResults").href = base + "results.html#key=" + encodeURIComponent(key);
     if (!$("qr").dataset.done) {
       try {
         const qr = qrcode(0, "M"); qr.addData(base); qr.make();

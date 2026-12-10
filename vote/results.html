@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>R4C Results</title>
+  <meta name="theme-color" content="#000000">
+  <!-- iPhone home-screen app -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="R4C Votes">
+  <link rel="apple-touch-icon" href="app-icon-180.png">
+  <link rel="icon" href="app-icon-180.png">
+  <link rel="manifest" href="results.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261210115353">
+  <link rel="stylesheet" href="admin.css?v=20261210115353">
+  <link rel="stylesheet" href="results.css?v=20261210115353">
+</head>
+<body class="resapp">
+  <div class="splash" id="splash" aria-hidden="true">
+    <img src="logo-wordmark.png" alt="" width="684" height="378">
+    <div class="splash-bar"><span></span></div>
+  </div>
+  <div id="demo" class="demo-banner hidden">DEMO MODE — admin key is <b>demo</b>.</div>
+
+  <!-- key entry (first launch from the home screen) -->
+  <main class="wrap hidden" id="login">
+    <header class="brand">
+      <img class="wordmark" src="logo-wordmark.png" alt="Run For Covers" width="684" height="378" style="width:200px">
+      <h1 class="venue" style="font-size:28px">Results</h1>
+    </header>
+    <form class="card" id="loginForm" style="margin-top:20px">
+      <label class="lbl" for="keyIn">Band admin key</label>
+      <input class="input" id="keyIn" type="password" autocomplete="current-password" placeholder="Paste the admin key">
+      <p class="error" id="loginErr"></p>
+      <button class="btn big" type="submit">Unlock</button>
+      <p class="hint">It's the part after <code>#key=</code> in the band's admin link. You only enter it once.</p>
+    </form>
+  </main>
+
+  <main class="res hidden" id="app">
+    <header class="res-top">
+      <div class="res-show">
+        <div class="res-venue" id="rVenue">–</div>
+        <div class="res-loc" id="rLoc"></div>
+      </div>
+      <span class="pill" id="rPill">…</span>
+    </header>
+
+    <div class="timer hidden" id="timer">
+      <div class="timer-top"><span id="timerLabel">Voting ends in</span><b id="timerLeft">–</b></div>
+      <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+      <div class="timer-sub" id="timerSub"></div>
+    </div>
+
+    <div class="res-stats">
+      <div class="stat y"><div class="n" id="sTotal">0</div><div class="l">Votes</div></div>
+      <div class="stat g"><div class="n" id="sPhones">0</div><div class="l">Phones</div></div>
+      <div class="stat p"><div class="n" id="sNamed">0</div><div class="l">Named</div></div>
+    </div>
+
+    <div class="res-leader" id="rLeader"></div>
+    <ul class="songs" id="rBars"></ul>
+
+    <h3 class="sub-h">Latest votes</h3>
+    <ul class="res-feed" id="rFeed"></ul>
+
+    <div class="res-actions">
+      <button class="btn" id="toggleVoting" type="button">Close voting</button>
+      <a class="btn ghost" id="openAdmin" href="admin.html">Full admin</a>
+    </div>
+    <p class="res-updated" id="rUpdated"></p>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="config.js?v=20261210115353"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="api.js?v=20261210115353"></script>
+  <script src="results.js?v=20261210115353"></script>
+</body>
+</html>

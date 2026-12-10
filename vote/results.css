@@ -1,0 +1,23 @@
+/* R4C results app (iPhone home screen) */
+body.resapp { padding-top: env(safe-area-inset-top); }
+.res { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; padding: 14px 16px calc(30px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+.res-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.res-venue { font-family: var(--display); font-size: 28px; line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
+.res-loc { font-family: var(--display); color: var(--yellow); text-transform: uppercase; font-size: 14px; margin-top: 4px; letter-spacing: .04em; }
+.res-top .pill { flex: none; margin-top: 4px; }
+.res .timer { margin: 0; }
+.res-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.res-stats .stat .n { font-size: 34px; }
+.res-leader { text-align: center; border: 2px solid var(--yellow); border-radius: var(--radius); padding: 14px; background: rgba(255,236,19,.06); }
+.res-leader small { display: block; font-weight: 800; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.res-leader b { display: block; font-family: var(--display); font-size: 26px; line-height: 1.05; color: var(--yellow); text-transform: uppercase; margin: 4px 0; overflow-wrap: anywhere; }
+.res-leader span { color: var(--text); font-weight: 700; }
+.res .songs .song { cursor: default; }
+.res-feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.res-feed li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: baseline; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 14px; }
+.res-feed .who { font-weight: 800; }
+.res-feed .what { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.res-feed .what em { color: #ffb44d; font-style: normal; }
+.res-feed .when { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.res-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.res-updated { text-align: center; color: var(--muted); font-size: 12px; margin: 0; }
