@@ -56,24 +56,29 @@
       return;
     }
     document.title = `Pick Our Last Song · ${s.name}`;
-    $("kicker").textContent = isToday(s.show_date) ? "Live tonight" : "Live";
     $("venue").textContent = s.venue || "";
+    $("location").textContent = s.location || "";
     $("showMeta").textContent = fmtDate(s.show_date);
 
     const hasVote = state.my_vote != null;
     const voted = hasVote || blocked;
-    const open = s.voting_open;
+    const status = s.status || (s.voting_open ? "open" : "closed");
+    const open = status === "open";
+    const notStarted = status === "not_started";
     if (!open || !hasVote) changing = false;
     const counts = state.total != null;
     const picking = open && !SCREEN && (!voted || changing);
     const needFollow = !!s.require_follow && !followed && picking && !changing;
-    const showBars = counts && (SCREEN || s.show_results === "always" || (!picking && (voted || !open)));
+    const showBars = counts && !(notStarted && !voted) && (SCREEN || s.show_results === "always" || (!picking && (voted || !open)));
     const ranked = showBars && !picking;
 
     // headline + status
     if (SCREEN) {
       $("headline").innerHTML = `Pick <span class="hl-pink">our last song</span>`;
       $("sub").classList.add("hidden");
+    } else if (notStarted) {
+      $("headline").innerHTML = `Voting opens <span class="hl-pink">soon</span>`;
+      $("sub").textContent = `Voting opens at ${fmtClock(s.vote_starts)}. Here's what you'll be picking from:`;
     } else if (!open) {
       $("headline").innerHTML = `Voting is <span class="hl-pink">closed</span>`;
       $("sub").textContent = showBars ? "Here's how the crowd voted." : "Thanks for voting — results coming from the stage!";
@@ -98,7 +103,7 @@
         ? `<div class="follow-done">✓ Thanks for the follow! Now pick a song.</div>` : "";
     const live = $("live");
     live.classList.toggle("closed", !open);
-    $("liveText").textContent = !open ? "Voting closed" + (counts ? ` · ${state.total} votes` : "")
+    $("liveText").textContent = notStarted ? "Voting opens soon" : !open ? "Voting closed" + (counts ? ` · ${state.total} votes` : "")
       : counts && showBars ? `Live · ${state.total} vote${state.total === 1 ? "" : "s"}` : "Voting open";
     if (SCREEN) $("bigTotal").innerHTML = `${counts ? state.total : "–"}<small>votes</small>`;
 
@@ -140,6 +145,63 @@
     $("changeBtn").textContent = changing ? "✕ Keep my original vote" : "↺ Change my vote";
   }
 
+  // ---------- countdown bar ----------
+  let clockOffset = 0; // server time − this phone's time
+  const fmtClock = (iso) => iso ? new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : "";
+  const fmtDayClock = (iso) => iso ? new Date(iso).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
+  function fmtLeft(ms) {
+    const t = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
+    const p = (n) => String(n).padStart(2, "0");
+    if (h >= 24) return `${Math.floor(h / 24)}d ${h % 24}h`;
+    return h ? `${h}h ${p(m)}m ${p(sec)}s` : `${m}m ${p(sec)}s`;
+  }
+  let lastStatus = null;
+  function tick() {
+    const s = state && state.show;
+    const el = $("timer");
+    if (!s || !s.vote_starts || !s.vote_ends || !s.voting_open) { el.classList.add("hidden"); return; }
+    const now = Date.now() + clockOffset;
+    const start = new Date(s.vote_starts).getTime(), end = new Date(s.vote_ends).getTime();
+    const status = now < start ? "not_started" : now >= end ? "closed" : "open";
+    if (lastStatus && status !== lastStatus) refresh();   // window just opened/closed: re-sync with the server
+    lastStatus = status;
+    if (status === "closed") { el.classList.add("hidden"); return; }
+    el.classList.remove("hidden");
+    if (status === "not_started") {
+      el.classList.add("waiting"); el.classList.remove("soon");
+      $("timerLabel").textContent = "Voting opens in";
+      $("timerLeft").textContent = fmtLeft(start - now);
+      $("timerFill").style.width = "0%";
+      $("timerSub").textContent = `Opens ${fmtDayClock(s.vote_starts)} · closes ${fmtDayClock(s.vote_ends)}`;
+    } else {
+      const left = end - now, frac = Math.max(0, Math.min(1, left / (end - start)));
+      el.classList.remove("waiting");
+      el.classList.toggle("soon", left < 15 * 60e3);
+      $("timerLabel").textContent = left < 15 * 60e3 ? "Last call! Ends in" : "Voting ends in";
+      $("timerLeft").textContent = fmtLeft(left);
+      $("timerFill").style.width = (frac * 100).toFixed(2) + "%";
+      $("timerSub").textContent = `Voting closes at ${fmtClock(s.vote_ends)}`;
+    }
+  }
+  setInterval(tick, 1000);
+
+  // ---------- splash (hides graphics popping in while things load) ----------
+  const splashShown = Date.now();
+  let splashDone = false;
+  function hideSplash() {
+    if (splashDone) return; splashDone = true;
+    const wait = Math.max(0, 700 - (Date.now() - splashShown));
+    setTimeout(() => { const sp = $("splash"); sp.classList.add("gone"); setTimeout(() => sp.remove(), 600); }, wait);
+  }
+  setTimeout(hideSplash, 4000); // never hang on a slow network
+  function whenReady() {
+    const img = document.querySelector(".brand img");
+    const imgReady = img && !img.complete ? new Promise((r) => { img.onload = img.onerror = r; }) : Promise.resolve();
+    const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    return Promise.all([imgReady, fonts]);
+  }
+
   // ---------- celebration after a vote ----------
   const COLORS = ["#ffec13", "#ff2fd1", "#3dff6e", "#8a3ffc", "#ffffff"];
   function celebrate(songTitle, big) {
@@ -173,7 +235,9 @@
   async function refresh() {
     try {
       state = await R4C.publicState();
+      if (state && state.server_now) clockOffset = new Date(state.server_now).getTime() - Date.now();
       render();
+      tick();
     } catch (e) {
       console.error(e);
       if (!state) $("songs").innerHTML = `<li class="notice"><strong>Can't connect</strong>Check your signal and refresh.</li>`;
@@ -234,7 +298,7 @@
   });
   try { $("name").value = localStorage.getItem("r4c-name") || ""; } catch (e) {}
 
-  refresh();
+  refresh().then(whenReady).then(hideSplash, hideSplash);
   // Phones poll (cheap on the free plan); only the big screen opens a live websocket.
   function pollMs() {
     const s = state && state.show;

@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261210110839">
-  <link rel="stylesheet" href="admin.css?v=20261210110839">
+  <link rel="stylesheet" href="style.css?v=20261210114613">
+  <link rel="stylesheet" href="admin.css?v=20261210114613">
 </head>
 <body>
   <div id="demo" class="demo-banner hidden">DEMO MODE — data lives only in this browser. Admin key is <b>demo</b>.</div>
@@ -57,11 +57,18 @@
           <div><label class="lbl" for="fName">Show name</label><input class="input" id="fName" maxlength="80" placeholder="e.g. Friday Night at The Goat"></div>
           <div><label class="lbl" for="fDate">Date</label><input class="input" id="fDate" type="date"></div>
         </div>
-        <label class="lbl" for="fVenue">Venue / city</label>
-        <input class="input" id="fVenue" maxlength="80" placeholder="e.g. Lansdowne Pub · Boston, MA">
+        <div class="grid2 even">
+          <div><label class="lbl" for="fVenue">Venue</label><input class="input" id="fVenue" maxlength="80" placeholder="e.g. Bell In Hand"></div>
+          <div><label class="lbl" for="fLoc">Location</label><input class="input" id="fLoc" maxlength="80" placeholder="e.g. Boston, MA"></div>
+        </div>
+        <div class="grid2 even">
+          <div><label class="lbl" for="fStart">Voting starts</label><input class="input" id="fStart" type="time" value="12:00"></div>
+          <div><label class="lbl" for="fEnd">Voting ends</label><input class="input" id="fEnd" type="time" value="02:00"></div>
+        </div>
+        <p class="hint" id="windowText">Eastern time. If the end time is earlier than the start, voting ends the next morning.</p>
 
         <div class="toggles">
-          <label class="tog"><input type="checkbox" id="fOpen"><span class="sw"></span><span><b>Voting open</b><small>Turn off to stop votes (results stay up).</small></span></label>
+          <label class="tog"><input type="checkbox" id="fOpen"><span class="sw"></span><span><b>Voting switch</b><small>On = votes are accepted between the start and end times above. Off = closed right now, no matter the time (results stay up).</small></span></label>
           <label class="tog"><input type="checkbox" id="fReq"><span class="sw"></span><span><b>Require a name</b><small>Voters must type a first name.</small></span></label>
           <label class="tog"><input type="checkbox" id="fFollow"><span class="sw"></span><span><b>Follow @run4covers to unlock voting</b><small>Shows a "Follow us" button first; voting unlocks after they tap it. Honor system — Instagram doesn't let websites check who follows you.</small></span></label>
           <label class="tog"><input type="checkbox" id="fIp"><span class="sw"></span><span><b>One vote per IP address</b><small class="warn">Careful: everyone on the venue Wi-Fi shares ONE IP, and phone carriers often share IPs too — this can block real fans. One vote per phone is always on.</small></span></label>
@@ -151,8 +158,13 @@
       <h2>Start a new show</h2>
       <p class="hint">The new show becomes the live vote right away. Past shows and their votes are kept.</p>
       <label class="lbl" for="nName">Show name</label><input class="input" id="nName" maxlength="80" required>
-      <label class="lbl" for="nVenue">Venue / city</label><input class="input" id="nVenue" maxlength="80">
+      <label class="lbl" for="nVenue">Venue</label><input class="input" id="nVenue" maxlength="80" placeholder="e.g. The Goat">
+      <label class="lbl" for="nLoc">Location</label><input class="input" id="nLoc" maxlength="80" placeholder="e.g. Manchester, NH">
       <label class="lbl" for="nDate">Date</label><input class="input" id="nDate" type="date">
+      <div class="grid2 even">
+        <div><label class="lbl" for="nStart">Voting starts</label><input class="input" id="nStart" type="time" value="12:00"></div>
+        <div><label class="lbl" for="nEnd">Voting ends</label><input class="input" id="nEnd" type="time" value="02:00"></div>
+      </div>
       <label class="tog"><input type="checkbox" id="nCopy" checked><span class="sw"></span><span><b>Copy the current song list</b><small>Start with the same songs (no votes).</small></span></label>
       <div class="row split">
         <button class="btn ghost" value="cancel" formnovalidate type="submit">Cancel</button>
@@ -163,10 +175,10 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="config.js?v=20261210110839"></script>
+  <script src="config.js?v=20261210114613"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-  <script src="api.js?v=20261210110839"></script>
-  <script src="admin.js?v=20261210110839"></script>
+  <script src="api.js?v=20261210114613"></script>
+  <script src="admin.js?v=20261210114613"></script>
 </body>
 </html>

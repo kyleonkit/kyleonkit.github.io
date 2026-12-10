@@ -38,6 +38,7 @@
   }[e] || e || "Error");
   const fmtDate = (d) => d ? new Date(d + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" }) : "No date";
   const fmtTime = (t) => t ? new Date(t).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" }) : "–";
+  const fmtWhen = (t) => t ? new Date(t).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "–";
   const fmtDT = (t) => t ? new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "–";
   function shortUA(ua) {
     ua = ua || "";
@@ -106,10 +107,15 @@
     const back = $("backLive"); if (back) back.onclick = () => { viewing = null; showDirty = false; load(); };
 
     // show form
-    $("livePill").textContent = isLive ? (s.voting_open ? "Live · voting open" : "Live · voting closed") : "Not live";
-    $("livePill").className = "pill" + (isLive && s.voting_open ? " on" : "");
+    const stText = { open: "voting open", not_started: "opens " + fmtWhen(s.vote_starts), closed: "voting closed" }[s.status] || "";
+    $("livePill").textContent = isLive ? `Live · ${stText}` : "Not live";
+    $("livePill").className = "pill" + (isLive && s.status === "open" ? " on" : "");
+    $("windowText").textContent = s.vote_starts
+      ? `Voting window: ${fmtWhen(s.vote_starts)} → ${fmtWhen(s.vote_ends)} (Eastern). If the end time is earlier than the start, it ends the next morning.`
+      : "No show date set, so there's no time window — the Voting switch alone decides. Times are Eastern.";
     if (s && !showDirty) {
       $("fName").value = s.name || ""; $("fVenue").value = s.venue || ""; $("fDate").value = s.show_date || "";
+      $("fLoc").value = s.location || ""; $("fStart").value = s.vote_start_time || "12:00"; $("fEnd").value = s.vote_end_time || "02:00";
       $("fOpen").checked = !!s.voting_open; $("fReq").checked = !!s.require_name; $("fFollow").checked = !!s.require_follow; $("fIp").checked = !!s.one_per_ip;
       $("fResults").value = s.show_results;
     }
@@ -204,12 +210,13 @@
   }
 
   // ---------- show form ----------
-  ["fName", "fVenue", "fDate", "fOpen", "fReq", "fFollow", "fIp", "fResults"].forEach((id) =>
+  ["fName", "fVenue", "fLoc", "fDate", "fStart", "fEnd", "fOpen", "fReq", "fFollow", "fIp", "fResults"].forEach((id) =>
     $(id).addEventListener("input", () => { showDirty = true; $("savedMsg").textContent = "Unsaved changes"; }));
   $("saveShow").onclick = async () => {
     const s = data.state.show;
     await act(() => A.saveShow(key, {
       id: s.id, name: $("fName").value, venue: $("fVenue").value, show_date: $("fDate").value || null,
+      location: $("fLoc").value, vote_start_time: $("fStart").value || "12:00", vote_end_time: $("fEnd").value || "02:00",
       voting_open: $("fOpen").checked, require_name: $("fReq").checked, one_per_ip: $("fIp").checked,
       show_results: $("fResults").value, require_follow: $("fFollow").checked,
     }), "Show saved");
@@ -229,12 +236,13 @@
       act(() => A.deleteShow(key, s.id), "Show deleted").then(() => { viewing = null; load(); });
   };
   $("newShowBtn").onclick = () => {
-    $("nName").value = ""; $("nVenue").value = ""; $("nDate").value = new Date().toLocaleDateString("en-CA"); $("nCopy").checked = true;
+    $("nName").value = ""; $("nVenue").value = ""; $("nLoc").value = ""; $("nDate").value = new Date().toLocaleDateString("en-CA"); $("nCopy").checked = true;
+    const cs = data.state && data.state.show; $("nStart").value = (cs && cs.vote_start_time) || "12:00"; $("nEnd").value = (cs && cs.vote_end_time) || "02:00";
     $("newShowDlg").showModal();
   };
   $("newShowForm").addEventListener("submit", (e) => {
     if (e.submitter && e.submitter.value === "go") {
-      act(() => A.newShow(key, { name: $("nName").value, venue: $("nVenue").value, show_date: $("nDate").value || null, copy_songs: $("nCopy").checked }), "New show is live!")
+      act(() => A.newShow(key, { name: $("nName").value, venue: $("nVenue").value, location: $("nLoc").value, show_date: $("nDate").value || null, copy_songs: $("nCopy").checked, vote_start_time: $("nStart").value || "12:00", vote_end_time: $("nEnd").value || "02:00" }), "New show is live!")
         .then(() => { viewing = null; showDirty = false; load(); });
     }
   });

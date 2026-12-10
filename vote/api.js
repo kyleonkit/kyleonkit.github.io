@@ -96,9 +96,11 @@
           p_key: k, p_show_id: s.id, p_name: s.name, p_venue: s.venue, p_show_date: s.show_date || null,
           p_voting_open: s.voting_open, p_one_per_ip: s.one_per_ip, p_require_name: s.require_name,
           p_show_results: s.show_results, p_require_follow: !!s.require_follow,
+          p_location: s.location || "", p_vote_start_time: s.vote_start_time || null, p_vote_end_time: s.vote_end_time || null,
         }),
         newShow: (k, s) => rpc("admin_new_show", {
           p_key: k, p_name: s.name, p_venue: s.venue, p_show_date: s.show_date || null, p_copy_songs: !!s.copy_songs,
+          p_location: s.location || "", p_vote_start_time: s.vote_start_time || null, p_vote_end_time: s.vote_end_time || null,
         }),
         setCurrent: (k, id) => rpc("admin_set_current_show", { p_key: k, p_show_id: id }),
         deleteShow: (k, id) => rpc("admin_delete_show", { p_key: k, p_show_id: id }),
@@ -132,7 +134,8 @@
       ].map(([title, artist], i) => ({ id: i + 1, show_id: 1, title, artist, position: i + 1 }));
       return {
         seq: 100, current: 1, key: DEMO_ADMIN_KEY,
-        shows: [{ id: 1, name: "Run For Covers Live", venue: "Lansdowne Pub · Boston, MA", show_date: today,
+        shows: [{ id: 1, name: "Run For Covers Live", venue: "Lansdowne Pub", location: "Boston, MA", show_date: null,
+          vote_start_time: "12:00", vote_end_time: "02:00",
           voting_open: true, one_per_ip: false, require_name: false, show_results: "after_vote",
           created_at: new Date().toISOString() }],
         songs, votes: [],
@@ -147,12 +150,25 @@
       if (!quiet) { if (chan) chan.postMessage(1); notify(); }
     }
     const DEMO_IP = "127.0.0.1";
+    function windowOf(s) {
+      if (!s.show_date) return { starts: null, ends: null };
+      const at = (t, plusDay) => { const [h, m] = (t || "00:00").split(":").map(Number); const x = new Date(s.show_date + "T00:00:00"); x.setDate(x.getDate() + (plusDay ? 1 : 0)); x.setHours(h, m, 0, 0); return x; };
+      const st = s.vote_start_time || "12:00", en = s.vote_end_time || "02:00";
+      return { starts: at(st), ends: at(en, en <= st) };
+    }
+    function statusOf(s) {
+      if (!s.voting_open) return "closed";
+      const w = windowOf(s); if (!w.starts) return "open";
+      const now = new Date(); return now < w.starts ? "not_started" : now >= w.ends ? "closed" : "open";
+    }
     const showJson = (d, sid, counts) => {
-      const show = d.shows.find((s) => s.id === sid) || null;
+      const raw = d.shows.find((s) => s.id === sid) || null;
+      const w = raw ? windowOf(raw) : {};
+      const show = raw ? { ...raw, vote_starts: w.starts && w.starts.toISOString(), vote_ends: w.ends && w.ends.toISOString(), status: statusOf(raw) } : null;
       const songs = d.songs.filter((s) => s.show_id === sid)
         .sort((a, b) => a.position - b.position || a.id - b.id)
         .map((s) => ({ ...s, votes: counts ? d.votes.filter((v) => v.song_id === s.id).length : null }));
-      return { show, songs, total: counts ? d.votes.filter((v) => v.show_id === sid).length : null };
+      return { server_now: new Date().toISOString(), show, songs, total: counts ? d.votes.filter((v) => v.show_id === sid).length : null };
     };
     const ok = (x) => Promise.resolve(Object.assign({ ok: true }, x));
     const auth = (d, k) => { if (k !== d.key) throw new Error("bad_admin_key"); };
@@ -169,7 +185,7 @@
       vote: wrap((songId, name, followed) => {
         const d = load(); const sid = d.current; const s = d.shows.find((x) => x.id === sid);
         if (!s) return { ok: false, error: "no_show" };
-        if (!s.voting_open) return { ok: false, error: "closed" };
+        if (statusOf(s) !== "open") return { ok: false, error: statusOf(s) };
         if (!d.songs.some((x) => x.id === songId && x.show_id === sid)) return { ok: false, error: "bad_song" };
         const nm = (name || "").trim().slice(0, 60);
         if (s.require_name && !nm) return { ok: false, error: "name_required" };
@@ -187,7 +203,7 @@
       changeVote: wrap((songId) => {
         const d = load(); const sid = d.current; const s = d.shows.find((x) => x.id === sid);
         if (!s) return { ok: false, error: "no_show" };
-        if (!s.voting_open) return { ok: false, error: "closed" };
+        if (statusOf(s) !== "open") return { ok: false, error: statusOf(s) };
         if (!d.songs.some((x) => x.id === songId && x.show_id === sid)) return { ok: false, error: "bad_song" };
         const v = d.votes.find((x) => x.show_id === sid && x.device_id === deviceId());
         if (!v) return { ok: false, error: "no_vote" };
@@ -224,13 +240,16 @@
         saveShow: wrap((k, s) => {
           const d = load(); auth(d, k); const sh = d.shows.find((x) => x.id === s.id);
           Object.assign(sh, { name: (s.name || "").trim() || sh.name, venue: (s.venue || "").trim(), show_date: s.show_date || null,
-            voting_open: !!s.voting_open, one_per_ip: !!s.one_per_ip, require_name: !!s.require_name, require_follow: !!s.require_follow, show_results: s.show_results });
+            voting_open: !!s.voting_open, one_per_ip: !!s.one_per_ip, require_name: !!s.require_name, require_follow: !!s.require_follow, show_results: s.show_results,
+            location: (s.location || "").trim(), vote_start_time: s.vote_start_time || sh.vote_start_time, vote_end_time: s.vote_end_time || sh.vote_end_time });
           save(d); return { ok: true };
         }),
         newShow: wrap((k, s) => {
           const d = load(); auth(d, k); const old = d.shows.find((x) => x.id === d.current) || {};
           const id = ++d.seq;
           d.shows.push({ id, name: (s.name || "").trim() || "Run For Covers Live", venue: (s.venue || "").trim(),
+            location: (s.location || "").trim(), vote_start_time: s.vote_start_time || old.vote_start_time || "12:00",
+            vote_end_time: s.vote_end_time || old.vote_end_time || "02:00",
             show_date: s.show_date || null, voting_open: true, one_per_ip: !!old.one_per_ip,
             require_name: !!old.require_name, require_follow: !!old.require_follow, show_results: old.show_results || "after_vote", created_at: new Date().toISOString() });
           if (s.copy_songs) d.songs.filter((x) => x.show_id === d.current).forEach((x) =>
