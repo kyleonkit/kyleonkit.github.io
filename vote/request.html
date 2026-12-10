@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261210133152">
-  <link rel="stylesheet" href="request.css?v=20261210133152">
+  <link rel="stylesheet" href="style.css?v=20261210134057">
+  <link rel="stylesheet" href="request.css?v=20261210134057">
 </head>
 <body>
   <div class="splash" id="splash" aria-hidden="true">
@@ -35,8 +35,10 @@
       <div id="followGate"></div>
 
       <form class="req-form" id="reqForm" autocomplete="off">
-        <label class="lbl" for="song">What should we play?</label>
-        <input class="input big" id="song" maxlength="120" enterkeyhint="send" placeholder="Song name (and artist if you know it)">
+        <label class="lbl" for="song">Song name</label>
+        <input class="input big" id="song" maxlength="120" enterkeyhint="next" placeholder="e.g. Mr. Brightside" required>
+        <label class="lbl" for="artist">Artist <small>(optional)</small></label>
+        <input class="input big" id="artist" maxlength="80" enterkeyhint="send" placeholder="e.g. The Killers">
         <p class="error" id="err" role="alert"></p>
         <button class="btn big" id="reqBtn" type="submit">Request</button>
       </form>
@@ -62,13 +64,14 @@
     <div class="band-inner" id="bandInner">
       <div class="band-label">Song request</div>
       <div class="band-song" id="bandSong"></div>
+      <div class="band-artist" id="bandArtist"></div>
       <img class="band-logo" src="logo-wordmark.png" alt="Run For Covers">
       <button class="band-close" id="bandClose" type="button" aria-label="Close">✕</button>
     </div>
   </div>
 
-  <script src="config.js?v=20261210133152"></script>
-  <script src="api.js?v=20261210133152"></script>
-  <script src="request.js?v=20261210133152"></script>
+  <script src="config.js?v=20261210134057"></script>
+  <script src="api.js?v=20261210134057"></script>
+  <script src="request.js?v=20261210134057"></script>
 </body>
 </html>

@@ -43,12 +43,14 @@ for q in reqs:
     when = datetime.fromisoformat(q["created_at"].replace("Z", "+00:00")).astimezone(ET)
     where = " · ".join(x for x in [q.get("venue"), q.get("location")] if x) or "(no show set)"
     msg = EmailMessage()
-    msg["Subject"] = f"Song request: {q['song']}"
+    artist = (q.get("artist") or "").strip()
+    msg["Subject"] = f"Song request: {q['song']}" + (f" - {artist}" if artist else "")
     msg["From"] = f"Run For Covers Requests <{USER}>"
     msg["To"] = TO
     msg.set_content(
         f"New song request!\n\n"
-        f"    {q['song']}\n\n"
+        f"    {q['song']}\n"
+        f"    {('by ' + artist) if artist else '(no artist given)'}\n\n"
         f"Show: {where}{' · ' + q['show_date'] if q.get('show_date') else ''}\n"
         f"Requested: {when:%a %b %d, %I:%M %p} ET\n"
         f"Tapped Follow on Instagram: {'yes' if q.get('followed') else 'no'}\n\n"

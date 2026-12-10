@@ -90,7 +90,7 @@
     }).join("") || `<li class="hint">No songs on the list yet.</li>`;
 
     $("rReqs").innerHTML = data.requests.map((q) =>
-      `<li><span class="who">🎤</span><span class="what song-req">${esc(q.song)}</span><span class="when" data-t="${esc(q.created_at)}">${ago(q.created_at)}</span></li>`
+      `<li><span class="who">🎤</span><span class="what song-req">${esc(q.song)}${q.artist ? ` <small>— ${esc(q.artist)}</small>` : ""}</span><span class="when" data-t="${esc(q.created_at)}">${ago(q.created_at)}</span></li>`
     ).join("") || `<li class="muted">No requests yet. Share kyleonkit.github.io/vote/request.html</li>`;
     $("rFeed").innerHTML = data.votes.slice(0, 12).map((v) =>
       `<li><span class="who">${v.voter_name ? esc(v.voter_name) : "Someone"}</span><span class="what">${esc(v.song_title)}${v.change_count ? " <em>(switched)</em>" : ""}</span><span class="when" data-t="${esc(v.changed_at || v.created_at)}">${ago(v.changed_at || v.created_at)}</span></li>`

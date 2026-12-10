@@ -7,6 +7,7 @@
 .req-form.locked { opacity: .35; pointer-events: none; filter: grayscale(1); }
 .req-form .input.big { font-size: 19px; padding: 16px; }
 .req-form .error { color: var(--danger); font-weight: 700; min-height: 1.2em; margin: 0; }
+.req-form .lbl small { font-family: var(--body); text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 13px; }
 .req-form .lbl { font-family: var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--yellow); font-size: 14px; }
 body.no-scroll { overflow: hidden; }
 
@@ -18,6 +19,9 @@ body.no-scroll { overflow: hidden; }
 .band-label { font-family: var(--display); color: var(--pink); text-transform: uppercase; letter-spacing: .2em; font-size: clamp(14px, 4.2vmin, 40px); margin-bottom: 2vmin; }
 .band-song { font-family: var(--display); color: var(--yellow); text-transform: uppercase; line-height: 1.02;
   overflow-wrap: normal; word-break: normal; max-width: 100%; text-shadow: 0 0 30px rgba(255,236,19,.35); animation: bandPop .45s cubic-bezier(.2,1.4,.4,1); }
+.band-artist { font-family: var(--display); color: var(--yellow); opacity: .8; text-transform: uppercase; letter-spacing: .04em;
+  font-size: clamp(18px, 7vmin, 72px); line-height: 1.05; margin-top: 2.5vmin; max-width: 90%; }
+.band-artist:empty { display: none; }
 .band-logo { position: absolute; right: 3vmin; bottom: 3vmin; width: clamp(90px, 22vmin, 260px); height: auto; }
 .band-close { position: absolute; top: 3vmin; right: 3vmin; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #333;
   background: #111; color: #888; font-size: 20px; cursor: pointer; }

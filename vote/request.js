@@ -38,7 +38,7 @@
          <a class="btn ig big" id="igBtn" href="${IG_URL}" target="_blank" rel="noopener">${IG_ICON}<span>Follow @run4covers</span></a>
          <small>Opens Instagram — come back here to request.</small></div>`;
     $("reqForm").classList.toggle("locked", !followed);
-    $("song").disabled = !followed; $("reqBtn").disabled = !followed;
+    $("song").disabled = !followed; $("artist").disabled = !followed; $("reqBtn").disabled = !followed;
   }
   $("followGate").addEventListener("click", (e) => {
     if (!e.target.closest("#igBtn")) return;
@@ -58,8 +58,9 @@
     if (!song) { $("err").textContent = ERR.song_required; $("song").focus(); return; }
     sending = true; $("err").textContent = ""; $("reqBtn").textContent = "Sending…"; $("reqBtn").disabled = true;
     try {
-      const r = await R4C.requestSong(song, followed);
-      if (r && r.ok) { $("song").value = ""; showCard(r.song || song); }
+      const artist = $("artist").value.trim();
+      const r = await R4C.requestSong(song, followed, artist);
+      if (r && r.ok) { $("song").value = ""; $("artist").value = ""; showCard(r.song || song, r.artist != null ? r.artist : artist); }
       else $("err").textContent = ERR[r && r.error] || "Couldn't send that — try again.";
     } catch (err) {
       $("err").textContent = "No connection — check your signal and try again.";
@@ -73,7 +74,7 @@
     const box = $("bandInner"), el = $("bandSong");
     const cs = getComputedStyle(box);
     const W = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    const H = box.clientHeight * 0.62;   // leave room for the label + logo
+    const H = box.clientHeight * ($("bandArtist").textContent ? 0.5 : 0.62);   // leave room for label, artist + logo
     let lo = 16, hi = 420;
     while (hi - lo > 1) {
       const mid = (lo + hi) / 2; el.style.fontSize = mid + "px";
@@ -81,8 +82,9 @@
     }
     el.style.fontSize = Math.floor(lo) + "px";
   }
-  async function showCard(song) {
+  async function showCard(song, artist) {
     $("bandSong").textContent = song;
+    $("bandArtist").textContent = artist || "";
     $("bandCard").classList.remove("hidden");
     document.body.classList.add("no-scroll");
     try { await document.documentElement.requestFullscreen({ navigationUI: "hide" }); } catch (e) {}

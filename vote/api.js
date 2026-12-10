@@ -88,7 +88,7 @@
       publicState: () => rpc("get_public_state", { p_device: deviceId() }),
       vote: (songId, name, followed) => rpc("cast_vote", { p_song_id: songId, p_device: deviceId(), p_name: name || "", p_followed: !!followed }),
       changeVote: (songId) => rpc("change_vote", { p_song_id: songId, p_device: deviceId() }),
-      requestSong: (song, followed) => rpc("request_song", { p_song: song, p_device: deviceId(), p_followed: !!followed }),
+      requestSong: (song, followed, artist) => rpc("request_song", { p_song: song, p_device: deviceId(), p_followed: !!followed, p_artist: artist || "" }),
       subscribe,
       admin: {
         check: (k) => rpc("admin_check", { p_key: k }),
@@ -184,7 +184,7 @@
         const mine = d.votes.find((v) => v.show_id === sid && v.device_id === deviceId());
         return Object.assign(showJson(d, sid, s.show_results !== "hidden"), { my_vote: mine ? mine.song_id : null });
       }),
-      requestSong: wrap((song, followed) => {
+      requestSong: wrap((song, followed, artist) => {
         const d = load(); d.requests = d.requests || [];
         const clean = String(song || "").trim().replace(/\s+/g, " ");
         if (!clean) return { ok: false, error: "song_required" };
@@ -192,9 +192,10 @@
         const dev = deviceId(), now = Date.now();
         if (d.requests.some((r) => r.device_id === dev && now - new Date(r.created_at) < 30e3)) return { ok: false, error: "slow_down" };
         const s = d.shows.find((x) => x.id === d.current);
-        d.requests.push({ id: ++d.seq, show_id: d.current, song: clean, device_id: dev, tapped_follow: !!followed,
+        const cleanArtist = String(artist || "").trim().replace(/\s+/g, " ").slice(0, 80);
+        d.requests.push({ id: ++d.seq, show_id: d.current, song: clean, artist: cleanArtist, device_id: dev, tapped_follow: !!followed,
           created_at: new Date().toISOString(), emailed_at: null, venue: s && s.venue, show_date: s && s.show_date });
-        save(d); return { ok: true, id: d.seq, song: clean };
+        save(d); return { ok: true, id: d.seq, song: clean, artist: cleanArtist };
       }),
       vote: wrap((songId, name, followed) => {
         const d = load(); const sid = d.current; const s = d.shows.find((x) => x.id === sid);
