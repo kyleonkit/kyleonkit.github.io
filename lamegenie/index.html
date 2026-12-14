@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0910">
+<title>Lame Genie Live</title>
+<meta name="description" content="Jump into the Lame Genie show: chat, send emojis and put your photo on screen.">
+<style>
+  :root { --bg: #0b0910; --card: #15121d; --line: #2c2739; --text: #f2eefa; --dim: #9a93ad; --pink: #ec4899; --yellow: #facc15; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100dvh; }
+  main { max-width: 520px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; gap: 12px;
+         padding: calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom)); }
+  header { text-align: center; }
+  header img { width: min(240px, 70%); height: auto; }
+  header p { margin: 4px 0 0; color: var(--yellow); font-weight: 800; letter-spacing: .22em; font-size: 12px; }
+  .view { display: none; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
+  .view.on { display: flex; }
+  .center { justify-content: center; text-align: center; }
+  h1 { margin: 0; font-size: 26px; }
+  .dim { color: var(--dim); margin: 0; font-size: 14px; }
+  a { color: var(--pink); }
+  input[type=text] { width: 100%; font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  input[type=text]:focus { outline: 2px solid var(--pink); border-color: transparent; }
+  button, .btn { font: inherit; font-weight: 800; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+         min-height: 50px; padding: 10px 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+  button:active, .btn:active { transform: scale(.96); }
+  button:disabled { opacity: .45; }
+  .primary { background: var(--pink); border-color: var(--pink); color: #fff; }
+  #emojis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  #emojis button { font-size: 30px; min-height: 62px; padding: 0; user-select: none; touch-action: manipulation; }
+  .pop { position: fixed; font-size: 34px; pointer-events: none; animation: pop .9s ease-out forwards; z-index: 5; }
+  @keyframes pop { to { transform: translateY(-140px) scale(1.4); opacity: 0; } }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  input[type=file] { display: none; }
+  #preview { display: none; flex-direction: column; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+  #preview.on { display: flex; }
+  #preview img { width: 100%; max-height: 46vh; object-fit: contain; border-radius: 10px; }
+  #chat { flex: 1; min-height: 180px; max-height: 42vh; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  #chat div { overflow-wrap: anywhere; }
+  #chat b { color: #ff77c0; margin-right: 6px; }
+  form { display: flex; gap: 8px; margin: 0; }
+  form input { flex: 1; min-width: 0; }
+  form button { flex: 0 0 auto; }
+  #me { font-size: 13px; color: var(--dim); text-align: center; }
+  #me button { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: var(--pink); font-weight: 600; font-size: 13px; }
+  #toast { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); background: #fff; color: #14101c; font-weight: 700; padding: 10px 16px; border-radius: 12px; width: max-content; max-width: 92vw; text-align: center; z-index: 10; display: none; }
+  #toast.on { display: block; }
+  .off { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="logo.png" alt="Lame Genie">
+    <p>LIVE</p>
+  </header>
+
+  <section class="view center on" id="closed">
+    <h1 id="closedTitle">Checking for the show…</h1>
+    <p class="dim">This page wakes up by itself when we're on stage. Keep it open.</p>
+    <p class="dim"><a href="https://lamegenie.com">lamegenie.com</a></p>
+  </section>
+
+  <section class="view center" id="join">
+    <h1>Join the show</h1>
+    <input type="text" id="name" maxlength="24" placeholder="Your name" autocomplete="nickname">
+    <button class="primary" id="joinBtn">Jump in</button>
+    <p class="dim">What you send shows up <b>right away</b> on the screen and the stream, with your name. Keep it friendly, and only send photos of people who are happy to be on it.</p>
+  </section>
+
+  <section class="view" id="live">
+    <div id="emojis"></div>
+    <div class="row" id="photoRow">
+      <label class="btn primary">📸 Take a photo<input type="file" accept="image/*" capture="environment" id="camera"></label>
+      <label class="btn">🖼️ My photos<input type="file" accept="image/*" id="library"></label>
+    </div>
+    <div id="preview">
+      <img alt="Your photo">
+      <div class="row">
+        <button id="cancelPhoto">Cancel</button>
+        <button class="primary" id="sendPhoto">Put it on screen</button>
+      </div>
+    </div>
+    <div id="chat" aria-live="polite"></div>
+    <form id="say">
+      <input type="text" id="text" maxlength="140" placeholder="Say something…" autocomplete="off" enterkeyhint="send">
+      <button class="primary" type="submit">Send</button>
+    </form>
+    <div id="me">You're <span id="myName"></span> · <button type="button" id="rename">change name</button></div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
