@@ -33,7 +33,8 @@ window.SITE = {
     { icon: "instagram", title: "Instagram", subtitle: "@kyleonkit", url: "https://www.instagram.com/kyleonkit", featured: true, style: "pulse" },
     { icon: "youtube",   title: "YouTube",   subtitle: "Gig vlogs & drum covers", url: "https://www.youtube.com/@kyleonkitdrums" },
     // style: "game" → animated button. Game lives in /game (songs in game/songs/).
-    { icon: "drum", title: "Be Kyle", subtitle: "Play my drum parts", url: "game/", style: "game" },
+    // HIDDEN (remove the leading // to show it again):
+    // { icon: "drum", title: "Be Kyle", subtitle: "Play my drum parts", url: "game/", style: "game" },
     { icon: "tiktok",    title: "TikTok",    subtitle: "@kyleonkitdrums", url: "https://www.tiktok.com/@kyleonkitdrums" },
     { icon: "mail",      title: "Booking",   subtitle: "kyleonkit@gmail.com", url: "mailto:kyleonkit@gmail.com" },
 
@@ -41,7 +42,7 @@ window.SITE = {
 
     {
       group: "Run For Covers",
-      logo: "assets/band-run-for-covers.png?v=20261210152140",
+      logo: "assets/band-run-for-covers.png?v=20261218121220",
       logoStyle: "boxed",
       subtitle: "Your favorite cover band's favorite cover band",
       links: [
@@ -51,7 +52,7 @@ window.SITE = {
     },
     {
       group: "Lame Genie",
-      logo: "assets/band-lame-genie.png?v=20261210152140",
+      logo: "assets/band-lame-genie.png?v=20261218121220",
       logoStyle: "wide",
       subtitle: "Video game music covers",
       links: [
